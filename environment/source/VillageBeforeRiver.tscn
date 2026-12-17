@@ -1,0 +1,1860 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://c2e4j14wu7tto" path="res://environment/explore.gd" id="1_nkeln"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/ApacheBike_0.res" id="2_jmret"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/CourtyardPlants_1.res" id="3_hj4vg"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseFurniture_2.res" id="4_xnig4"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@2_3.res" id="5_s5mgj"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseGate_4.res" id="6_qudsa"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@3_5.res" id="7_fr4g7"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseInterior_6.res" id="8_hht0f"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseRoof_7.res" id="9_hlga1"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@4_8.res" id="10_ngvae"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseSite_9.res" id="11_3fm8m"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@5_10.res" id="12_u6ds7"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseStairs_11.res" id="13_cs0od"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseWalls_12.res" id="14_nbnw3"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@6_13.res" id="15_bxn1d"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/HouseWindows_14.res" id="16_w8ffu"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@7_15.res" id="17_4tx74"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/MeadowGrass_16.res" id="18_bsu4x"]
+[ext_resource type="Shader" uid="uid://bsqxc33n32ppo" path="res://environment/surface.gdshader" id="19_tclsy"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/NeighbourPlots_17.res" id="20_apc3s"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@8_18.res" id="21_m40d8"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/Pond_19.res" id="22_5u4rg"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/RoadAndParking_20.res" id="23_r21ac"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@9_21.res" id="24_l72oy"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/RoadDetails_22.res" id="25_07tr4"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/Terrain_23.res" id="26_x1dmm"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@10_24.res" id="27_1uq7c"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@11_25.res" id="28_17rf4"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@12_26.res" id="29_ix8yv"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@13_27.res" id="30_jw2xj"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@14_28.res" id="31_ugm8x"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@15_29.res" id="32_r87q1"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/Oak_000_LOD0_30.res" id="33_y0oc6"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/Oak_000_LOD1_31.res" id="34_v8leu"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@16_32.res" id="35_503ny"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@18_33.res" id="36_tyjwk"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@20_34.res" id="37_hf4da"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@22_35.res" id="38_oi0pd"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@24_36.res" id="39_635dw"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@26_37.res" id="40_de0eg"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@28_38.res" id="41_1rgin"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@30_39.res" id="42_4iecd"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@32_40.res" id="43_sb5wr"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@34_41.res" id="44_bdv10"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@36_42.res" id="45_nioyg"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@38_43.res" id="46_vmmhi"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@40_44.res" id="47_cp06h"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@42_45.res" id="48_a2mko"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@44_46.res" id="49_4krw5"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@46_47.res" id="50_xdm7j"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@48_48.res" id="51_gvyib"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@50_49.res" id="52_o87w4"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@52_50.res" id="53_aarry"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@54_51.res" id="54_1kfr4"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@56_52.res" id="55_j22no"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@58_53.res" id="56_5h0ky"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@60_54.res" id="57_vggv2"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@62_55.res" id="58_lmgat"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@64_56.res" id="59_0pxy8"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@66_57.res" id="60_7ycc2"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@68_58.res" id="61_1637j"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@70_59.res" id="62_abwnm"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@72_60.res" id="63_4ueg2"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@74_61.res" id="64_vv4ge"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@76_62.res" id="65_e1vg6"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@78_63.res" id="66_83sta"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@80_64.res" id="67_66wx8"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@82_65.res" id="68_lvfxo"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@84_66.res" id="69_3fovy"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@86_67.res" id="70_ebwc4"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@88_68.res" id="71_gmkcd"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@90_69.res" id="72_8s5n5"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@92_70.res" id="73_fec1x"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@94_71.res" id="74_rnkyb"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@96_72.res" id="75_ycldt"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@98_73.res" id="76_0u434"]
+[ext_resource type="ArrayMesh" path="res://environment/assets/runtime/NeighbourHouse_74.res" id="77_pq8ar"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/@CollisionShape3D@99_75.res" id="78_78e0m"]
+[ext_resource type="Shape3D" path="res://environment/assets/runtime/Body_76.res" id="79_db5yr"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bd7xe"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.2588235, 0.33333334, 0.2, 1)
+shader_parameter/texture_scale = 1.7
+shader_parameter/variation = 0.21
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oas5k"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.3372549, 0.41568628, 0.21568629, 1)
+shader_parameter/texture_scale = 1.7
+shader_parameter/variation = 0.21
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xvycb"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.44313726, 0.50196075, 0.26666665, 1)
+shader_parameter/texture_scale = 1.7
+shader_parameter/variation = 0.21
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0rf4v"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.5411765, 0.5568628, 0.32941177, 1)
+shader_parameter/texture_scale = 1.7
+shader_parameter/variation = 0.21
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ywijn"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.6392157, 0.6078431, 0.4117647, 1)
+shader_parameter/texture_scale = 1.7
+shader_parameter/variation = 0.21
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yeop6"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.8980392, 0.83529407, 0.63529414, 1)
+shader_parameter/texture_scale = 1.7
+shader_parameter/variation = 0.21
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0w5s0"]
+resource_name = "Game ENV | quiet pond water"
+cull_mode = 2
+albedo_color = Color(0.27058825, 0.41960785, 0.39607844, 1)
+metallic = 0.25
+roughness = 0.22
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jywas"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.27058825, 0.28627452, 0.2627451, 1)
+shader_parameter/texture_scale = 1.5
+shader_parameter/variation = 0.14
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_is7t2"]
+render_priority = 0
+shader = ExtResource("19_tclsy")
+shader_parameter/base_color = Color(0.3372549, 0.3882353, 0.24705882, 1)
+shader_parameter/texture_scale = 0.7
+shader_parameter/variation = 0.32
+shader_parameter/material_roughness = 0.9
+shader_parameter/grass_wind = false
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_iv4eg"]
+sky_top_color = Color(0.3647059, 0.57254905, 0.7019608, 1)
+sky_horizon_color = Color(0.7882353, 0.83137256, 0.8117647, 1)
+sky_curve = 0.19
+ground_bottom_color = Color(0.34901962, 0.39215687, 0.2901961, 1)
+ground_horizon_color = Color(0.7882353, 0.83137256, 0.8117647, 1)
+
+[sub_resource type="Sky" id="Sky_h2h1p"]
+sky_material = SubResource("ProceduralSkyMaterial_iv4eg")
+
+[sub_resource type="Environment" id="Environment_m0jgu"]
+background_mode = 2
+sky = SubResource("Sky_h2h1p")
+ambient_light_source = 2
+ambient_light_color = Color(0.7058824, 0.78431374, 0.827451, 1)
+ambient_light_energy = 0.35
+fog_enabled = true
+fog_light_color = Color(0.7411765, 0.7882353, 0.7411765, 1)
+fog_density = 0.0014
+fog_sky_affect = 0.12
+
+[node name="VillageEnvironment" type="Node3D" unique_id=911208431]
+script = ExtResource("1_nkeln")
+
+[node name="EnvironmentMeshes" type="Node3D" parent="." unique_id=795679923]
+
+[node name="ApacheBike" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=2142122157]
+mesh = ExtResource("2_jmret")
+
+[node name="CourtyardPlants" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1906669929]
+mesh = ExtResource("3_hj4vg")
+
+[node name="HouseFurniture" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1043370541]
+mesh = ExtResource("4_xnig4")
+
+[node name="HouseFurnitureCollision" type="StaticBody3D" parent="EnvironmentMeshes/HouseFurniture" unique_id=1325628172]
+
+[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="EnvironmentMeshes/HouseFurniture/HouseFurnitureCollision" unique_id=2028261661]
+shape = ExtResource("5_s5mgj")
+
+[node name="HouseGate" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=409601601]
+mesh = ExtResource("6_qudsa")
+
+[node name="HouseGateCollision" type="StaticBody3D" parent="EnvironmentMeshes/HouseGate" unique_id=1750575357]
+
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="EnvironmentMeshes/HouseGate/HouseGateCollision" unique_id=825594265]
+shape = ExtResource("7_fr4g7")
+
+[node name="HouseInterior" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=964629181]
+mesh = ExtResource("8_hht0f")
+
+[node name="HouseRoof" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=64394789]
+mesh = ExtResource("9_hlga1")
+
+[node name="HouseRoofCollision" type="StaticBody3D" parent="EnvironmentMeshes/HouseRoof" unique_id=1139832458]
+
+[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="EnvironmentMeshes/HouseRoof/HouseRoofCollision" unique_id=1557568071]
+shape = ExtResource("10_ngvae")
+
+[node name="HouseSite" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=686186908]
+mesh = ExtResource("11_3fm8m")
+
+[node name="HouseSiteCollision" type="StaticBody3D" parent="EnvironmentMeshes/HouseSite" unique_id=1959544480]
+
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="EnvironmentMeshes/HouseSite/HouseSiteCollision" unique_id=513426834]
+shape = ExtResource("12_u6ds7")
+
+[node name="HouseStairs" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1126070436]
+mesh = ExtResource("13_cs0od")
+
+[node name="HouseWalls" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=2120876125]
+mesh = ExtResource("14_nbnw3")
+
+[node name="HouseWallsCollision" type="StaticBody3D" parent="EnvironmentMeshes/HouseWalls" unique_id=2006283646]
+
+[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="EnvironmentMeshes/HouseWalls/HouseWallsCollision" unique_id=1548583679]
+shape = ExtResource("15_bxn1d")
+
+[node name="HouseWindows" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1107967873]
+mesh = ExtResource("16_w8ffu")
+
+[node name="HouseWindowsCollision" type="StaticBody3D" parent="EnvironmentMeshes/HouseWindows" unique_id=995335234]
+
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="EnvironmentMeshes/HouseWindows/HouseWindowsCollision" unique_id=1746344889]
+shape = ExtResource("17_4tx74")
+
+[node name="MeadowGrass" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1041526682]
+cast_shadow = 0
+visibility_range_end = 95.0
+mesh = ExtResource("18_bsu4x")
+surface_material_override/0 = SubResource("ShaderMaterial_bd7xe")
+surface_material_override/1 = SubResource("ShaderMaterial_oas5k")
+surface_material_override/2 = SubResource("ShaderMaterial_xvycb")
+surface_material_override/3 = SubResource("ShaderMaterial_0rf4v")
+surface_material_override/4 = SubResource("ShaderMaterial_ywijn")
+surface_material_override/5 = SubResource("ShaderMaterial_yeop6")
+
+[node name="NeighbourPlots" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1057822790]
+mesh = ExtResource("20_apc3s")
+
+[node name="NeighbourPlotsCollision" type="StaticBody3D" parent="EnvironmentMeshes/NeighbourPlots" unique_id=541339143]
+
+[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="EnvironmentMeshes/NeighbourPlots/NeighbourPlotsCollision" unique_id=1075795779]
+shape = ExtResource("21_m40d8")
+
+[node name="Pond" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=14438408]
+mesh = ExtResource("22_5u4rg")
+surface_material_override/0 = SubResource("StandardMaterial3D_0w5s0")
+
+[node name="RoadAndParking" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1693253410]
+mesh = ExtResource("23_r21ac")
+surface_material_override/1 = SubResource("ShaderMaterial_jywas")
+
+[node name="RoadAndParkingCollision" type="StaticBody3D" parent="EnvironmentMeshes/RoadAndParking" unique_id=2109037032]
+
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="EnvironmentMeshes/RoadAndParking/RoadAndParkingCollision" unique_id=1214923890]
+shape = ExtResource("24_l72oy")
+
+[node name="RoadDetails" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=1047798976]
+mesh = ExtResource("25_07tr4")
+
+[node name="Terrain" type="MeshInstance3D" parent="EnvironmentMeshes" unique_id=2120012851]
+material_override = SubResource("ShaderMaterial_is7t2")
+cast_shadow = 0
+mesh = ExtResource("26_x1dmm")
+
+[node name="TerrainCollision" type="StaticBody3D" parent="EnvironmentMeshes/Terrain" unique_id=2009009877]
+
+[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="EnvironmentMeshes/Terrain/TerrainCollision" unique_id=1480230600]
+shape = ExtResource("27_1uq7c")
+
+[node name="FrontStepRamp" type="StaticBody3D" parent="." unique_id=225090115]
+
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="FrontStepRamp" unique_id=1729694330]
+shape = ExtResource("28_17rf4")
+
+[node name="TerraceStairRamp" type="StaticBody3D" parent="." unique_id=900673170]
+
+[node name="@CollisionShape3D@12" type="CollisionShape3D" parent="TerraceStairRamp" unique_id=1988323087]
+shape = ExtResource("29_ix8yv")
+
+[node name="StairLanding" type="StaticBody3D" parent="." unique_id=777394710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4575, 1.82, -4.61)
+
+[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="StairLanding" unique_id=166168334]
+shape = ExtResource("30_jw2xj")
+
+[node name="StairOuterGuard" type="StaticBody3D" parent="." unique_id=1882829767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.6, -0.9)
+
+[node name="@CollisionShape3D@14" type="CollisionShape3D" parent="StairOuterGuard" unique_id=167809676]
+shape = ExtResource("31_ugm8x")
+
+[node name="ParkedBikeCollision" type="StaticBody3D" parent="." unique_id=1672433672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.65, 6.65)
+
+[node name="@CollisionShape3D@15" type="CollisionShape3D" parent="ParkedBikeCollision" unique_id=249660076]
+shape = ExtResource("32_r87q1")
+
+[node name="OakGrove" type="Node3D" parent="." unique_id=1611163187]
+
+[node name="Oak_000_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1134305844]
+transform = Transform3D(-0.47192052, 0, 0.89272016, 0, 1.0731, 0, -0.8538444, 0, -0.4934072, -11, -0.064946406, -1)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_000_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=594682258]
+transform = Transform3D(-0.47192052, 0, 0.89272016, 0, 1.0731, 0, -0.8538444, 0, -0.4934072, -11, -0.064946406, -1)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_001_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1254205140]
+transform = Transform3D(0.38485715, 0, 0.86289215, 0, 1.0019737, 0, -0.89068043, 0, 0.37285, 13, -0.06562979, -10)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_001_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2013222602]
+transform = Transform3D(0.38485715, 0, 0.86289215, 0, 1.0019737, 0, -0.89068043, 0, 0.37285, 13, -0.06562979, -10)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_002_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1725713851]
+transform = Transform3D(0.405961, 0, -1.0917286, 0, 1.2456381, 0, 1.1303723, 0, 0.3920825, -9, -0.071828574, -16)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_002_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=486309874]
+transform = Transform3D(0.405961, 0, -1.0917286, 0, 1.2456381, 0, 1.1303723, 0, 0.3920825, -9, -0.071828574, -16)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_003_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=113060984]
+transform = Transform3D(1.039193, 0, 0.4707854, 0, 1.108822, 0, -0.48141462, 0, 1.0162486, 4, -0.123266995, -22)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_003_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=799703441]
+transform = Transform3D(1.039193, 0, 0.4707854, 0, 1.108822, 0, -0.48141462, 0, 1.0162486, 4, -0.123266995, -22)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_004_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=259752517]
+transform = Transform3D(-0.40725276, 0, 0.78215826, 0, 0.82657194, 0, -0.78987885, 0, -0.4032721, -21, -0.059289455, 2)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_004_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=39502552]
+transform = Transform3D(-0.40725276, 0, 0.78215826, 0, 0.82657194, 0, -0.78987885, 0, -0.4032721, -21, -0.059289455, 2)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_005_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=765787173]
+transform = Transform3D(-0.70985407, 0, 0.18895075, 0, 0.8261316, 0, -0.1796855, 0, -0.7464567, 20, -0.06634726, 3)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_005_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=634605722]
+transform = Transform3D(-0.70985407, 0, 0.18895075, 0, 0.8261316, 0, -0.1796855, 0, -0.7464567, 20, -0.06634726, 3)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_006_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1614114906]
+transform = Transform3D(-0.8415657, 0, -0.8042935, 0, 1.2064874, 0, 0.8234818, 0, -0.8219561, -31, -0.096231446, -20)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_006_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=655315186]
+transform = Transform3D(-0.8415657, 0, -0.8042935, 0, 1.2064874, 0, 0.8234818, 0, -0.8219561, -31, -0.096231446, -20)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_007_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1856831851]
+transform = Transform3D(-0.9073738, 0, 0.43267363, 0, 1.0672001, 0, -0.43546826, 0, -0.90155065, 31, -0.545637, -30)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_007_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1499439525]
+transform = Transform3D(-0.9073738, 0, 0.43267363, 0, 1.0672001, 0, -0.43546826, 0, -0.90155065, 31, -0.545637, -30)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_008_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=2030338357]
+transform = Transform3D(-0.10360577, 0, -0.9247201, 0, 0.96678686, 0, 0.9681506, 0, -0.0989581, -18, -0.15753521, -34)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_008_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1383960462]
+transform = Transform3D(-0.10360577, 0, -0.9247201, 0, 0.96678686, 0, 0.9681506, 0, -0.0989581, -18, -0.15753521, -34)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_009_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=94483798]
+transform = Transform3D(-0.85362184, 0, 0.65439713, 0, 1.0461595, 0, -0.63178444, 0, -0.8841745, -38, 0.18540034, -39)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_009_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=609489040]
+transform = Transform3D(-0.85362184, 0, 0.65439713, 0, 1.0461595, 0, -0.63178444, 0, -0.8841745, -38, 0.18540034, -39)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_010_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=703649548]
+transform = Transform3D(-0.24902819, 0, 0.72659594, 0, 0.8054206, 0, -0.72621864, 0, -0.24915756, -76.203804, 4.7315516, -57.572765)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_010_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1624634661]
+transform = Transform3D(-0.24902819, 0, 0.72659594, 0, 0.8054206, 0, -0.72621864, 0, -0.24915756, -76.203804, 4.7315516, -57.572765)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_011_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1485430632]
+transform = Transform3D(-0.6807778, 0, 0.7382267, 0, 1.033671, 0, -0.77162397, 0, -0.6513125, 33.1352, 13.666752, -91.41805)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_011_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1818676790]
+transform = Transform3D(-0.6807778, 0, 0.7382267, 0, 1.033671, 0, -0.77162397, 0, -0.6513125, 33.1352, 13.666752, -91.41805)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_012_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1180346736]
+transform = Transform3D(0.22811292, 0, -1.0968786, 0, 1.143653, 0, 1.1154389, 0, 0.22431727, 21.648651, 20.944916, -101.38145)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_012_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2090527515]
+transform = Transform3D(0.22811292, 0, -1.0968786, 0, 1.143653, 0, 1.1154389, 0, 0.22431727, 21.648651, 20.944916, -101.38145)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_013_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=2133806003]
+transform = Transform3D(0.52538145, 0, 0.48954302, 0, 0.7764145, 0, -0.47156924, 0, 0.5454062, 5.261249, 0.2862352, -51.81428)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_013_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2135597521]
+transform = Transform3D(0.52538145, 0, 0.48954302, 0, 0.7764145, 0, -0.47156924, 0, 0.5454062, 5.261249, 0.2862352, -51.81428)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_014_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=372669022]
+transform = Transform3D(-0.81248903, 0, -0.4409352, 0, 0.9598766, 0, 0.4436106, 0, -0.8075889, -93.86111, 3.0012503, -30.449396)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_014_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=430653586]
+transform = Transform3D(-0.81248903, 0, -0.4409352, 0, 0.9598766, 0, 0.4436106, 0, -0.8075889, -93.86111, 3.0012503, -30.449396)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_015_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1148207691]
+transform = Transform3D(1.1765119, 0, 0.00024836027, 0, 1.1167895, 0, -0.00024838, 0, 1.1764184, 14.337526, 1.8732831, -67.798775)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_015_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1086125505]
+transform = Transform3D(1.1765119, 0, 0.00024836027, 0, 1.1167895, 0, -0.00024838, 0, 1.1764184, 14.337526, 1.8732831, -67.798775)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_016_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1042459341]
+transform = Transform3D(-0.37351182, 0, 1.1874208, 0, 1.1928595, 0, -1.2151171, 0, -0.3649983, 84.447586, 40.00693, -113.71227)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_016_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=982266195]
+transform = Transform3D(-0.37351182, 0, 1.1874208, 0, 1.1928595, 0, -1.2151171, 0, -0.3649983, 84.447586, 40.00693, -113.71227)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_017_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=951533823]
+transform = Transform3D(-0.2479403, 0, -0.73408425, 0, 0.81078345, 0, 0.75794876, 0, -0.24013373, 40.634323, 32.216663, -111.35986)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_017_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=182787115]
+transform = Transform3D(-0.2479403, 0, -0.73408425, 0, 0.81078345, 0, 0.75794876, 0, -0.24013373, 40.634323, 32.216663, -111.35986)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_018_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=140754194]
+transform = Transform3D(-0.70718515, 0, -0.08076986, 0, 0.6878887, 0, 0.081198, 0, -0.7034563, 68.63351, 21.163412, -88.161255)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_018_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=615899076]
+transform = Transform3D(-0.70718515, 0, -0.08076986, 0, 0.6878887, 0, 0.081198, 0, -0.7034563, 68.63351, 21.163412, -88.161255)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_019_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=940255568]
+transform = Transform3D(-0.63856065, 0, -0.5678401, 0, 0.821523, 0, 0.56997305, 0, -0.63617104, -69.80832, 6.6083717, -63.84103)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_019_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=75938721]
+transform = Transform3D(-0.63856065, 0, -0.5678401, 0, 0.821523, 0, 0.56997305, 0, -0.63617104, -69.80832, 6.6083717, -63.84103)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_020_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=534193081]
+transform = Transform3D(0.47932762, 0, 1.150454, 0, 1.3217695, 0, -1.1208323, 0, 0.49199545, 32.491505, 1.1152421, -60.036713)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_020_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2109202107]
+transform = Transform3D(0.47932762, 0, 1.150454, 0, 1.3217695, 0, -1.1208323, 0, 0.49199545, 32.491505, 1.1152421, -60.036713)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_021_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=949772122]
+transform = Transform3D(1.1672785, 0, -0.27872396, 0, 1.1990737, 0, 0.29049182, 0, 1.119992, 22.237074, 16.601734, -96.47086)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_021_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2112598360]
+transform = Transform3D(1.1672785, 0, -0.27872396, 0, 1.1990737, 0, 0.29049182, 0, 1.119992, 22.237074, 16.601734, -96.47086)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_022_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=485064916]
+transform = Transform3D(0.044629477, 0, 0.6891289, 0, 0.69619966, 0, -0.7170625, 0, 0.04289091, 32.78061, 0.22128208, -45.437622)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_022_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=889752032]
+transform = Transform3D(0.044629477, 0, 0.6891289, 0, 0.69619966, 0, -0.7170625, 0, 0.04289091, 32.78061, 0.22128208, -45.437622)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_023_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=238015799]
+transform = Transform3D(0.4349941, 0, 0.6238956, 0, 0.7961018, 0, -0.5876746, 0, 0.46180466, 40.843445, 5.962928, -76.61276)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_023_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1281965238]
+transform = Transform3D(0.4349941, 0, 0.6238956, 0, 0.7961018, 0, -0.5876746, 0, 0.46180466, 40.843445, 5.962928, -76.61276)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_024_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=2054677366]
+transform = Transform3D(0.503425, 0, -0.5391071, 0, 0.69796187, 0, 0.53963584, 0, 0.5029317, 20.144907, 6.069323, -81.0247)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_024_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1125854105]
+transform = Transform3D(0.503425, 0, -0.5391071, 0, 0.69796187, 0, 0.53963584, 0, 0.5029317, 20.144907, 6.069323, -81.0247)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_025_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1147260980]
+transform = Transform3D(-0.36167845, 0, 0.75174487, 0, 0.78388184, 0, -0.7179915, 0, -0.3786813, -98.497505, 23.827524, -112.89639)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_025_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=674651990]
+transform = Transform3D(-0.36167845, 0, 0.75174487, 0, 0.78388184, 0, -0.7179915, 0, -0.3786813, -98.497505, 23.827524, -112.89639)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_026_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1309889639]
+transform = Transform3D(-0.49134904, 0, -0.4481559, 0, 0.7311132, 0, 0.4278323, 0, -0.5146899, -73.38706, 27.126867, -97.36734)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_026_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1616765723]
+transform = Transform3D(-0.49134904, 0, -0.4481559, 0, 0.7311132, 0, 0.4278323, 0, -0.5146899, -73.38706, 27.126867, -97.36734)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_027_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1720888452]
+transform = Transform3D(-0.019680688, 0, -1.0715232, 0, 1.1301007, 0, 1.0752407, 0, -0.019612646, -64.119125, 1.0659844, -42.804176)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_027_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=361740478]
+transform = Transform3D(-0.019680688, 0, -1.0715232, 0, 1.1301007, 0, 1.0752407, 0, -0.019612646, -64.119125, 1.0659844, -42.804176)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_028_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1234444096]
+transform = Transform3D(0.6259283, 0, -0.34801134, 0, 0.70333946, 0, 0.34371454, 0, 0.633753, -98.36806, 25.147358, -101.886154)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_028_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1001735377]
+transform = Transform3D(0.6259283, 0, -0.34801134, 0, 0.70333946, 0, 0.34371454, 0, 0.633753, -98.36806, 25.147358, -101.886154)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_029_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=882784022]
+transform = Transform3D(0.63611, 0, 0.74395025, 0, 0.9276626, 0, -0.70128536, 0, 0.67480975, 3.563172, -0.22245386, -28.139069)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_029_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=632379756]
+transform = Transform3D(0.63611, 0, 0.74395025, 0, 0.9276626, 0, -0.70128536, 0, 0.67480975, 3.563172, -0.22245386, -28.139069)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_030_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=531594993]
+transform = Transform3D(-1.1412623, 0, -0.57003284, 0, 1.2253466, 0, 0.5874837, 0, -1.1073617, -60.224068, -0.0045102253, -29.327595)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_030_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=490589717]
+transform = Transform3D(-1.1412623, 0, -0.57003284, 0, 1.2253466, 0, 0.5874837, 0, -1.1073617, -60.224068, -0.0045102253, -29.327595)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_031_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1373038471]
+transform = Transform3D(-0.37558246, 0, 0.6751197, 0, 0.8007911, 0, -0.6621044, 0, -0.38296548, 2.4315782, -0.2414397, -35.315636)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_031_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1341880559]
+transform = Transform3D(-0.37558246, 0, 0.6751197, 0, 0.8007911, 0, -0.6621044, 0, -0.38296548, 2.4315782, -0.2414397, -35.315636)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_032_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=855088411]
+transform = Transform3D(-1.0237075, 0, 0.6671055, 0, 1.312612, 0, -0.6401723, 0, -1.0667766, 60.623077, 11.698194, -78.88194)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_032_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1194694]
+transform = Transform3D(-1.0237075, 0, 0.6671055, 0, 1.312612, 0, -0.6401723, 0, -1.0667766, 60.623077, 11.698194, -78.88194)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_033_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=67271373]
+transform = Transform3D(-0.7105597, 0, 0.67772156, 0, 0.91719383, 0, -0.68328875, 0, -0.7047704, -68.1453, 28.733053, -114.00865)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_033_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1465673395]
+transform = Transform3D(-0.7105597, 0, 0.67772156, 0, 0.91719383, 0, -0.68328875, 0, -0.7047704, -68.1453, 28.733053, -114.00865)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_034_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=654184876]
+transform = Transform3D(0.42383912, 0, 1.1143118, 0, 1.1171895, 0, -1.1055908, 0, 0.42718244, -13.493054, 2.3309293, -66.128914)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_034_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1485588971]
+transform = Transform3D(0.42383912, 0, 1.1143118, 0, 1.1171895, 0, -1.1055908, 0, 0.42718244, -13.493054, 2.3309293, -66.128914)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_035_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=693919732]
+transform = Transform3D(-0.56055236, 0, -0.9519386, 0, 1.0510856, 0, 0.92447424, 0, -0.57720536, -71.0004, 27.696741, -116.10934)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_035_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1820042933]
+transform = Transform3D(-0.56055236, 0, -0.9519386, 0, 1.0510856, 0, 0.92447424, 0, -0.57720536, -71.0004, 27.696741, -116.10934)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_036_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1290884783]
+transform = Transform3D(-0.56755155, 0, 0.8184601, 0, 1.0517905, 0, -0.81713945, 0, -0.5684688, 61.665913, 16.015217, -84.85192)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_036_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1769659176]
+transform = Transform3D(-0.56755155, 0, 0.8184601, 0, 1.0517905, 0, -0.81713945, 0, -0.5684688, 61.665913, 16.015217, -84.85192)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_037_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1415853754]
+transform = Transform3D(-0.41262692, 0, -1.083922, 0, 1.1484779, 0, 1.0516129, 0, -0.42530423, 15.053395, 2.1708522, -69.46722)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_037_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=753172504]
+transform = Transform3D(-0.41262692, 0, -1.083922, 0, 1.1484779, 0, 1.0516129, 0, -0.42530423, 15.053395, 2.1708522, -69.46722)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_038_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1296337740]
+transform = Transform3D(-0.746893, 0, 0.8286346, 0, 1.1463844, 0, -0.8377245, 0, -0.73878866, -19.808805, 36.313206, -106.052536)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_038_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1740699262]
+transform = Transform3D(-0.746893, 0, 0.8286346, 0, 1.1463844, 0, -0.8377245, 0, -0.73878866, -19.808805, 36.313206, -106.052536)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_039_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=219692032]
+transform = Transform3D(1.0729969, 0, -0.41271594, 0, 1.226149, 0, 0.40573528, 0, 1.0914577, 96.72154, 40.94387, -103.10878)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_039_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=218867366]
+transform = Transform3D(1.0729969, 0, -0.41271594, 0, 1.226149, 0, 0.40573528, 0, 1.0914577, 96.72154, 40.94387, -103.10878)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_040_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=767697891]
+transform = Transform3D(-0.48164958, 0, 0.65661585, 0, 0.8922624, 0, -0.62423915, 0, -0.5066307, 45.716286, 0.5370412, -42.36556)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_040_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1146707138]
+transform = Transform3D(-0.48164958, 0, 0.65661585, 0, 0.8922624, 0, -0.62423915, 0, -0.5066307, 45.716286, 0.5370412, -42.36556)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_041_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1107328687]
+transform = Transform3D(0.39267087, 0, 0.67188233, 0, 0.7685387, 0, -0.6889998, 0, 0.38291538, -37.76637, 3.7800422, -64.65789)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_041_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=376348205]
+transform = Transform3D(0.39267087, 0, 0.67188233, 0, 0.7685387, 0, -0.6889998, 0, 0.38291538, -37.76637, 3.7800422, -64.65789)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_042_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=745010583]
+transform = Transform3D(-0.5846703, 0, 0.824957, 0, 0.96307313, 0, -0.8248964, 0, -0.5847132, -18.336615, -0.23479977, -28.542747)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_042_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=734808336]
+transform = Transform3D(-0.5846703, 0, 0.824957, 0, 0.96307313, 0, -0.8248964, 0, -0.5847132, -18.336615, -0.23479977, -28.542747)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_043_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=89081261]
+transform = Transform3D(-0.76788396, 0, -0.038760044, 0, 0.68987, 0, 0.04009901, 0, -0.7422432, 90.28407, 1.4731157, -38.19782)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_043_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=699627393]
+transform = Transform3D(-0.76788396, 0, -0.038760044, 0, 0.68987, 0, 0.04009901, 0, -0.7422432, 90.28407, 1.4731157, -38.19782)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_044_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1628248814]
+transform = Transform3D(-0.92760557, 0, -0.09497994, 0, 0.92936444, 0, 0.09756366, 0, -0.9030403, 27.166048, 33.68794, -117.87297)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_044_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1061503833]
+transform = Transform3D(-0.92760557, 0, -0.09497994, 0, 0.92936444, 0, 0.09756366, 0, -0.9030403, 27.166048, 33.68794, -117.87297)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_045_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1981386483]
+transform = Transform3D(0.40757203, 0, -1.0461038, 0, 1.1607239, 0, 1.0179821, 0, 0.41883117, -43.989643, 8.903644, -75.52646)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_045_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1219751679]
+transform = Transform3D(0.40757203, 0, -1.0461038, 0, 1.1607239, 0, 1.0179821, 0, 0.41883117, -43.989643, 8.903644, -75.52646)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_046_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=146859496]
+transform = Transform3D(-0.67455405, 0, -0.64833456, 0, 0.9663132, 0, 0.6229159, 0, -0.7020798, -57.535538, 27.45893, -99.38171)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_046_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1853548111]
+transform = Transform3D(-0.67455405, 0, -0.64833456, 0, 0.9663132, 0, 0.6229159, 0, -0.7020798, -57.535538, 27.45893, -99.38171)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_047_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1588869598]
+transform = Transform3D(-1.0584868, 0, 0.25283548, 0, 1.091825, 0, -0.25995845, 0, -1.0294839, -66.768684, 7.316615, -66.104904)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_047_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=380551291]
+transform = Transform3D(-1.0584868, 0, 0.25283548, 0, 1.091825, 0, -0.25995845, 0, -1.0294839, -66.768684, 7.316615, -66.104904)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_048_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=508312322]
+transform = Transform3D(-0.22216386, 0, -0.77295196, 0, 0.79582757, 0, 0.7492824, 0, -0.22918193, 70.323586, 34.564312, -106.032585)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_048_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=920468278]
+transform = Transform3D(-0.22216386, 0, -0.77295196, 0, 0.79582757, 0, 0.7492824, 0, -0.22918193, 70.323586, 34.564312, -106.032585)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_049_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=711211732]
+transform = Transform3D(-0.10642521, 0, -1.1554614, 0, 1.2408081, 0, 1.1295975, 0, -0.108861975, -8.402988, 18.979414, -93.60951)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_049_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1766363737]
+transform = Transform3D(-0.10642521, 0, -1.1554614, 0, 1.2408081, 0, 1.1295975, 0, -0.108861975, -8.402988, 18.979414, -93.60951)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_050_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1690151890]
+transform = Transform3D(-0.6293902, 0, 0.32860872, 0, 0.67867345, 0, -0.31807372, 0, -0.65023637, 80.28576, 5.9027686, -58.153717)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_050_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=134635788]
+transform = Transform3D(-0.6293902, 0, 0.32860872, 0, 0.67867345, 0, -0.31807372, 0, -0.65023637, 80.28576, 5.9027686, -58.153717)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_051_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=61405214]
+transform = Transform3D(0.6539268, 0, 0.38797894, 0, 0.69756335, 0, -0.39478934, 0, 0.6426461, 53.120396, 0.7675871, -44.713417)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_051_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=49536562]
+transform = Transform3D(0.6539268, 0, 0.38797894, 0, 0.69756335, 0, -0.39478934, 0, 0.6426461, 53.120396, 0.7675871, -44.713417)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_052_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=979022672]
+transform = Transform3D(-0.86284673, 0, -0.040419642, 0, 0.81678516, 0, 0.04152143, 0, -0.8399508, -22.753572, 2.0915048, -62.58134)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_052_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=295469811]
+transform = Transform3D(-0.86284673, 0, -0.040419642, 0, 0.81678516, 0, 0.04152143, 0, -0.8399508, -22.753572, 2.0915048, -62.58134)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_053_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=420241960]
+transform = Transform3D(-0.6396135, 0, -0.23080496, 0, 0.65474087, 0, 0.2351528, 0, -0.6277874, -44.846184, 5.029451, -66.5577)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_053_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1933515945]
+transform = Transform3D(-0.6396135, 0, -0.23080496, 0, 0.65474087, 0, 0.2351528, 0, -0.6277874, -44.846184, 5.029451, -66.5577)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_054_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=631165442]
+transform = Transform3D(1.0808902, 0, -0.13413611, 0, 0.98046225, 0, 0.13858494, 0, 1.0461916, -15.370113, 14.990203, -88.07338)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_054_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=68482550]
+transform = Transform3D(1.0808902, 0, -0.13413611, 0, 0.98046225, 0, 0.13858494, 0, 1.0461916, -15.370113, 14.990203, -88.07338)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_055_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=32984528]
+transform = Transform3D(0.5865607, 0, 0.43541023, 0, 0.74833286, 0, -0.43196854, 0, 0.5912341, 100.396255, 12.889456, -66.50991)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_055_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1638894509]
+transform = Transform3D(0.5865607, 0, 0.43541023, 0, 0.74833286, 0, -0.43196854, 0, 0.5912341, 100.396255, 12.889456, -66.50991)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_056_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1410221334]
+transform = Transform3D(0.52119994, 0, 0.8544103, 0, 1.0161918, 0, -0.86424154, 0, 0.515271, 80.194534, 38.187435, -108.339966)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_056_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=666302212]
+transform = Transform3D(0.52119994, 0, 0.8544103, 0, 1.0161918, 0, -0.86424154, 0, 0.515271, 80.194534, 38.187435, -108.339966)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_057_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=2089243515]
+transform = Transform3D(-1.1814027, 0, -0.11826841, 0, 1.2135675, 0, 0.11162387, 0, -1.2517271, -81.99593, 1.3983527, -30.93987)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_057_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=853429954]
+transform = Transform3D(-1.1814027, 0, -0.11826841, 0, 1.2135675, 0, 0.11162387, 0, -1.2517271, -81.99593, 1.3983527, -30.93987)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_058_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=770535257]
+transform = Transform3D(-0.97675514, 0, -0.719166, 0, 1.1441212, 0, 0.73296887, 0, -0.9583613, -10.76483, 0.16557634, -45.3605)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_058_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1826563132]
+transform = Transform3D(-0.97675514, 0, -0.719166, 0, 1.1441212, 0, 0.73296887, 0, -0.9583613, -10.76483, 0.16557634, -45.3605)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_059_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=123005144]
+transform = Transform3D(0.057583842, 0, 0.8729382, 0, 0.94237685, 0, -0.89532024, 0, 0.05614431, 125.321465, 22.172628, -80.66602)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_059_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2035745012]
+transform = Transform3D(0.057583842, 0, 0.8729382, 0, 0.94237685, 0, -0.89532024, 0, 0.05614431, 125.321465, 22.172628, -80.66602)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_060_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=90428189]
+transform = Transform3D(-0.2939659, 0, -0.64800376, 0, 0.7394896, 0, 0.6230164, 0, -0.30575603, 87.113014, 40.497417, -113.977356)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_060_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1675375600]
+transform = Transform3D(-0.2939659, 0, -0.64800376, 0, 0.7394896, 0, 0.6230164, 0, -0.30575603, 87.113014, 40.497417, -113.977356)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_061_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1926752290]
+transform = Transform3D(-0.45874202, 0, 0.49762344, 0, 0.7239823, 0, -0.47323623, 0, -0.4823823, 48.780205, 1.0089804, -50.20374)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_061_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=700396943]
+transform = Transform3D(-0.45874202, 0, 0.49762344, 0, 0.7239823, 0, -0.47323623, 0, -0.4823823, 48.780205, 1.0089804, -50.20374)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_062_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1591207715]
+transform = Transform3D(1.0395433, 0, 0.7777833, 0, 1.2681841, 0, -0.8149032, 0, 0.9921908, 12.738922, -0.15673405, -36.434742)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_062_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1299845723]
+transform = Transform3D(1.0395433, 0, 0.7777833, 0, 1.2681841, 0, -0.8149032, 0, 0.9921908, 12.738922, -0.15673405, -36.434742)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_063_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=674446582]
+transform = Transform3D(0.60735637, 0, 0.88243574, 0, 1.0913888, 0, -0.9179993, 0, 0.5838272, 40.33327, 0.80926526, -53.55351)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_063_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1007713023]
+transform = Transform3D(0.60735637, 0, 0.88243574, 0, 1.0913888, 0, -0.9179993, 0, 0.5838272, 40.33327, 0.80926526, -53.55351)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_064_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1880362374]
+transform = Transform3D(0.742604, 0, -0.39874527, 0, 0.775559, 0, 0.40337843, 0, 0.7340746, -23.641163, 31.934465, -101.45084)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_064_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=783497164]
+transform = Transform3D(0.742604, 0, -0.39874527, 0, 0.775559, 0, 0.40337843, 0, 0.7340746, -23.641163, 31.934465, -101.45084)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_065_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=544756328]
+transform = Transform3D(-0.9464596, 0, -0.47602692, 0, 1.0934895, 0, 0.45047337, 0, -1.0001485, 1.8161643, 7.4965773, -82.20198)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_065_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1941439160]
+transform = Transform3D(-0.9464596, 0, -0.47602692, 0, 1.0934895, 0, 0.45047337, 0, -1.0001485, 1.8161643, 7.4965773, -82.20198)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_066_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1860984595]
+transform = Transform3D(-0.93571365, 0, -0.07375187, 0, 0.9457519, 0, 0.071217425, 0, -0.9690133, 113.49134, 24.923574, -80.73332)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_066_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=730956941]
+transform = Transform3D(-0.93571365, 0, -0.07375187, 0, 0.9457519, 0, 0.071217425, 0, -0.9690133, 113.49134, 24.923574, -80.73332)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_067_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=290714878]
+transform = Transform3D(-0.4288132, 0, -0.6210328, 0, 0.78344214, 0, 0.60000724, 0, -0.44383976, 45.65746, 0.544794, -43.157944)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_067_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1052394813]
+transform = Transform3D(-0.4288132, 0, -0.6210328, 0, 0.78344214, 0, 0.60000724, 0, -0.44383976, 45.65746, 0.544794, -43.157944)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_068_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1084744488]
+transform = Transform3D(1.0257909, 0, 0.529909, 0, 1.2421685, 0, -0.52517784, 0, 1.0350319, -29.33167, 1.9194376, -59.706444)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_068_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=301252234]
+transform = Transform3D(1.0257909, 0, 0.529909, 0, 1.2421685, 0, -0.52517784, 0, 1.0350319, -29.33167, 1.9194376, -59.706444)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_069_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1933450274]
+transform = Transform3D(-0.2643347, 0, -0.6982114, 0, 0.76514727, 0, 0.6642262, 0, -0.27785942, -69.632195, 9.196583, -69.5721)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_069_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=553940373]
+transform = Transform3D(-0.2643347, 0, -0.6982114, 0, 0.76514727, 0, 0.6642262, 0, -0.27785942, -69.632195, 9.196583, -69.5721)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_070_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=729873025]
+transform = Transform3D(-0.6022748, 0, 1.0868928, 0, 1.1583927, 0, -1.093889, 0, -0.5984228, 93.90329, 4.984958, -52.443226)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_070_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1326216360]
+transform = Transform3D(-0.6022748, 0, 1.0868928, 0, 1.1583927, 0, -1.093889, 0, -0.5984228, 93.90329, 4.984958, -52.443226)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_071_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=2095669668]
+transform = Transform3D(-0.6475945, 0, -0.32899368, 0, 0.75734055, 0, 0.34250897, 0, -0.6220406, -91.69424, 25.834593, -96.69818)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_071_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1842062484]
+transform = Transform3D(-0.6475945, 0, -0.32899368, 0, 0.75734055, 0, 0.34250897, 0, -0.6220406, -91.69424, 25.834593, -96.69818)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_072_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1823287063]
+transform = Transform3D(-0.81019974, 0, -0.97314686, 0, 1.3459308, 0, 0.9621501, 0, -0.8194598, 52.538147, 23.089703, -97.23808)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_072_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1842063891]
+transform = Transform3D(-0.81019974, 0, -0.97314686, 0, 1.3459308, 0, 0.9621501, 0, -0.8194598, 52.538147, 23.089703, -97.23808)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_073_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1667092968]
+transform = Transform3D(1.0573273, 0, 0.5681481, 0, 1.1539533, 0, -0.54456747, 0, 1.1031111, -12.487806, 0.8903618, -56.248222)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_073_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1235384199]
+transform = Transform3D(1.0573273, 0, 0.5681481, 0, 1.1539533, 0, -0.54456747, 0, 1.1031111, -12.487806, 0.8903618, -56.248222)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_074_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1342227367]
+transform = Transform3D(0.5362408, 0, -0.73455405, 0, 0.9753491, 0, 0.700503, 0, 0.5623072, -65.907074, 29.625507, -110.81542)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_074_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=209608439]
+transform = Transform3D(0.5362408, 0, -0.73455405, 0, 0.9753491, 0, 0.700503, 0, 0.5623072, -65.907074, 29.625507, -110.81542)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_075_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=348885712]
+transform = Transform3D(0.4038337, 0, -0.64204115, 0, 0.7451338, 0, 0.63580215, 0, 0.40779644, 59.716656, 2.017846, -52.337257)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_075_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1566081716]
+transform = Transform3D(0.4038337, 0, -0.64204115, 0, 0.7451338, 0, 0.63580215, 0, 0.40779644, 59.716656, 2.017846, -52.337257)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_076_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1650799508]
+transform = Transform3D(0.5259944, 0, 0.82173395, 0, 0.9123764, 0, -0.8456423, 0, 0.5111233, 12.027552, 1.6184406, -66.1169)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_076_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=955522424]
+transform = Transform3D(0.5259944, 0, 0.82173395, 0, 0.9123764, 0, -0.8456423, 0, 0.5111233, 12.027552, 1.6184406, -66.1169)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_077_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1980829677]
+transform = Transform3D(-0.98393786, 0, -0.50501704, 0, 1.0683792, 0, 0.506204, 0, -0.9816307, 84.06482, 37.396996, -102.853226)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_077_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=587451564]
+transform = Transform3D(-0.98393786, 0, -0.50501704, 0, 1.0683792, 0, 0.506204, 0, -0.9816307, 84.06482, 37.396996, -102.853226)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_078_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1749523150]
+transform = Transform3D(0.74533707, 0, -0.27212784, 0, 0.73635584, 0, 0.28369924, 0, 0.71493655, -55.1626, 23.319279, -93.18731)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_078_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1359692673]
+transform = Transform3D(0.74533707, 0, -0.27212784, 0, 0.73635584, 0, 0.28369924, 0, 0.71493655, -55.1626, 23.319279, -93.18731)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_079_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=628194982]
+transform = Transform3D(-0.51892823, 0, -0.6794451, 0, 0.9360218, 0, 0.6459453, 0, -0.5458407, -86.91654, 10.19643, -68.64249)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_079_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=613365335]
+transform = Transform3D(-0.51892823, 0, -0.6794451, 0, 0.9360218, 0, 0.6459453, 0, -0.5458407, -86.91654, 10.19643, -68.64249)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_080_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=213262916]
+transform = Transform3D(-0.7602433, 0, 0.21498987, 0, 0.72731525, 0, -0.21838646, 0, -0.7484191, 92.6542, 1.491951, -38.02116)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_080_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=445238213]
+transform = Transform3D(-0.7602433, 0, 0.21498987, 0, 0.72731525, 0, -0.21838646, 0, -0.7484191, 92.6542, 1.491951, -38.02116)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_081_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=18276657]
+transform = Transform3D(-0.60603064, 0, -0.7191773, 0, 0.97181445, 0, 0.70511943, 0, -0.61811304, -28.123493, 5.5012064, -72.19173)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_081_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=670864261]
+transform = Transform3D(-0.60603064, 0, -0.7191773, 0, 0.97181445, 0, 0.70511943, 0, -0.61811304, -28.123493, 5.5012064, -72.19173)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_082_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=969001644]
+transform = Transform3D(0.7285469, 0, 0.56371796, 0, 0.8779975, 0, -0.560081, 0, 0.73327786, -58.240494, 2.9118228, -55.472404)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_082_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1388710939]
+transform = Transform3D(0.7285469, 0, 0.56371796, 0, 0.8779975, 0, -0.560081, 0, 0.73327786, -58.240494, 2.9118228, -55.472404)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_083_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=738162111]
+transform = Transform3D(0.86730057, 0, 0.10639222, 0, 0.97533363, 0, -0.100353256, 0, 0.9194921, 76.26194, 0.955022, -35.20451)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_083_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1576406612]
+transform = Transform3D(0.86730057, 0, 0.10639222, 0, 0.97533363, 0, -0.100353256, 0, 0.9194921, 76.26194, 0.955022, -35.20451)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_084_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1621324461]
+transform = Transform3D(-0.29478437, 0, -0.81965023, 0, 0.9376928, 0, 0.78173447, 0, -0.30908206, 88.82471, 38.251904, -101.38284)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_084_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=318636429]
+transform = Transform3D(-0.29478437, 0, -0.81965023, 0, 0.9376928, 0, 0.78173447, 0, -0.30908206, 88.82471, 38.251904, -101.38284)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_085_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1159154812]
+transform = Transform3D(0.90661913, 0, 0.57026863, 0, 1.0971295, 0, -0.54593915, 0, 0.94702214, -60.000847, 12.430073, -77.37386)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_085_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1206484097]
+transform = Transform3D(0.90661913, 0, 0.57026863, 0, 1.0971295, 0, -0.54593915, 0, 0.94702214, -60.000847, 12.430073, -77.37386)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_086_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1024804057]
+transform = Transform3D(0.74458057, 0, 1.0097417, 0, 1.2912272, 0, -1.0366278, 0, 0.7252691, 103.826584, 40.53029, -100.09184)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_086_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1891285786]
+transform = Transform3D(0.74458057, 0, 1.0097417, 0, 1.2912272, 0, -1.0366278, 0, 0.7252691, 103.826584, 40.53029, -100.09184)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_087_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1583589459]
+transform = Transform3D(0.84739935, 0, -0.9281884, 0, 1.2520841, 0, 0.9302931, 0, 0.84548223, 98.68567, 40.006386, -100.10716)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_087_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1708382338]
+transform = Transform3D(0.84739935, 0, -0.9281884, 0, 1.2520841, 0, 0.9302931, 0, 0.84548223, 98.68567, 40.006386, -100.10716)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_088_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1003610797]
+transform = Transform3D(-0.43456373, 0, -0.90005165, 0, 1.0423111, 0, 0.9050694, 0, -0.43215448, 1.3423498, 0.80133075, -58.49951)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_088_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=165917606]
+transform = Transform3D(-0.43456373, 0, -0.90005165, 0, 1.0423111, 0, 0.9050694, 0, -0.43215448, 1.3423498, 0.80133075, -58.49951)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_089_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=201967344]
+transform = Transform3D(1.0566067, 0, -0.13999856, 0, 1.0009967, 0, 0.1404573, 0, 1.0531557, 112.29343, 23.939451, -79.54096)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_089_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=202430693]
+transform = Transform3D(1.0566067, 0, -0.13999856, 0, 1.0009967, 0, 0.1404573, 0, 1.0531557, 112.29343, 23.939451, -79.54096)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_090_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=369484354]
+transform = Transform3D(1.145275, 0, -0.087664574, 0, 1.1087339, 0, 0.08505167, 0, 1.1804594, 88.3868, 1.2792315, -36.3442)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_090_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1614761977]
+transform = Transform3D(1.145275, 0, -0.087664574, 0, 1.1087339, 0, 0.08505167, 0, 1.1804594, 88.3868, 1.2792315, -36.3442)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_091_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1492592151]
+transform = Transform3D(0.035909545, 0, 1.2202514, 0, 1.2850262, 0, -1.1979623, 0, 0.036577675, -64.73922, 0.06403184, -26.636572)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_091_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1850185938]
+transform = Transform3D(0.035909545, 0, 1.2202514, 0, 1.2850262, 0, -1.1979623, 0, 0.036577675, -64.73922, 0.06403184, -26.636572)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_092_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1994398570]
+transform = Transform3D(-0.77528703, 0, -0.0097232405, 0, 0.746687, 0, 0.009565985, 0, -0.788032, -98.91904, 11.283312, -69.42791)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_092_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=670826090]
+transform = Transform3D(-0.77528703, 0, -0.0097232405, 0, 0.746687, 0, 0.009565985, 0, -0.788032, -98.91904, 11.283312, -69.42791)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_093_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=95010530]
+transform = Transform3D(0.48593646, 0, 0.8222608, 0, 0.95421374, 0, -0.8145785, 0, 0.49051934, -59.50096, 27.097237, -98.81173)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_093_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=2100048549]
+transform = Transform3D(0.48593646, 0, 0.8222608, 0, 0.95421374, 0, -0.8145785, 0, 0.49051934, -59.50096, 27.097237, -98.81173)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_094_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=609217738]
+transform = Transform3D(0.7136279, 0, -0.34230822, 0, 0.848023, 0, 0.34188437, 0, 0.7145126, -79.76752, 28.268322, -111.7491)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_094_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=1907853805]
+transform = Transform3D(0.7136279, 0, -0.34230822, 0, 0.848023, 0, 0.34188437, 0, 0.7145126, -79.76752, 28.268322, -111.7491)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="Oak_095_LOD0" type="MeshInstance3D" parent="OakGrove" unique_id=1209280041]
+transform = Transform3D(-0.036867883, 0, 1.1106042, 0, 1.0951188, 0, -1.1419796, 0, -0.035854954, -39.595215, 36.8005, -108.99377)
+visibility_range_end = 46.0
+mesh = ExtResource("33_y0oc6")
+
+[node name="Oak_095_LOD1" type="MeshInstance3D" parent="OakGrove" unique_id=764194332]
+transform = Transform3D(-0.036867883, 0, 1.1106042, 0, 1.0951188, 0, -1.1419796, 0, -0.035854954, -39.595215, 36.8005, -108.99377)
+cast_shadow = 0
+visibility_range_begin = 46.0
+visibility_range_end = 230.0
+mesh = ExtResource("34_v8leu")
+
+[node name="OakTrunk" type="StaticBody3D" parent="OakGrove" unique_id=724879575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 1.9350536, -1)
+
+[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="OakGrove/OakTrunk" unique_id=1571131974]
+shape = ExtResource("35_503ny")
+
+[node name="@StaticBody3D@17" type="StaticBody3D" parent="OakGrove" unique_id=483810355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.9343702, -10)
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@17" unique_id=1262379391]
+shape = ExtResource("36_tyjwk")
+
+[node name="@StaticBody3D@19" type="StaticBody3D" parent="OakGrove" unique_id=793386531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.9281714, -16)
+
+[node name="@CollisionShape3D@20" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@19" unique_id=1526887405]
+shape = ExtResource("37_hf4da")
+
+[node name="@StaticBody3D@21" type="StaticBody3D" parent="OakGrove" unique_id=1539147805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.8767331, -22)
+
+[node name="@CollisionShape3D@22" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@21" unique_id=461545066]
+shape = ExtResource("38_oi0pd")
+
+[node name="@StaticBody3D@23" type="StaticBody3D" parent="OakGrove" unique_id=590498153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.9407105, 2)
+
+[node name="@CollisionShape3D@24" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@23" unique_id=35405910]
+shape = ExtResource("39_635dw")
+
+[node name="@StaticBody3D@25" type="StaticBody3D" parent="OakGrove" unique_id=1986844233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.9336528, 3)
+
+[node name="@CollisionShape3D@26" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@25" unique_id=1324663571]
+shape = ExtResource("40_de0eg")
+
+[node name="@StaticBody3D@27" type="StaticBody3D" parent="OakGrove" unique_id=1824798157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 1.9037685, -20)
+
+[node name="@CollisionShape3D@28" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@27" unique_id=5573092]
+shape = ExtResource("41_1rgin")
+
+[node name="@StaticBody3D@29" type="StaticBody3D" parent="OakGrove" unique_id=1981578312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.454363, -30)
+
+[node name="@CollisionShape3D@30" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@29" unique_id=533836014]
+shape = ExtResource("42_4iecd")
+
+[node name="@StaticBody3D@31" type="StaticBody3D" parent="OakGrove" unique_id=2097731473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.8424648, -34)
+
+[node name="@CollisionShape3D@32" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@31" unique_id=1384853667]
+shape = ExtResource("43_sb5wr")
+
+[node name="@StaticBody3D@33" type="StaticBody3D" parent="OakGrove" unique_id=1018182481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 2.1854002, -39)
+
+[node name="@CollisionShape3D@34" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@33" unique_id=851341642]
+shape = ExtResource("44_bdv10")
+
+[node name="@StaticBody3D@35" type="StaticBody3D" parent="OakGrove" unique_id=969215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.261249, 2.2862353, -51.81428)
+
+[node name="@CollisionShape3D@36" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@35" unique_id=1911325853]
+shape = ExtResource("45_nioyg")
+
+[node name="@StaticBody3D@37" type="StaticBody3D" parent="OakGrove" unique_id=1972519931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.337526, 3.8732831, -67.798775)
+
+[node name="@CollisionShape3D@38" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@37" unique_id=1802296071]
+shape = ExtResource("46_vmmhi")
+
+[node name="@StaticBody3D@39" type="StaticBody3D" parent="OakGrove" unique_id=1025988157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.491505, 3.115242, -60.036713)
+
+[node name="@CollisionShape3D@40" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@39" unique_id=335528801]
+shape = ExtResource("47_cp06h")
+
+[node name="@StaticBody3D@41" type="StaticBody3D" parent="OakGrove" unique_id=2048848358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.78061, 2.221282, -45.437622)
+
+[node name="@CollisionShape3D@42" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@41" unique_id=41827510]
+shape = ExtResource("48_a2mko")
+
+[node name="@StaticBody3D@43" type="StaticBody3D" parent="OakGrove" unique_id=227523406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.144907, 8.069323, -81.0247)
+
+[node name="@CollisionShape3D@44" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@43" unique_id=937008389]
+shape = ExtResource("49_4krw5")
+
+[node name="@StaticBody3D@45" type="StaticBody3D" parent="OakGrove" unique_id=922385529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.119125, 3.0659842, -42.804176)
+
+[node name="@CollisionShape3D@46" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@45" unique_id=2020470879]
+shape = ExtResource("50_xdm7j")
+
+[node name="@StaticBody3D@47" type="StaticBody3D" parent="OakGrove" unique_id=987162252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.563172, 1.7775462, -28.139069)
+
+[node name="@CollisionShape3D@48" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@47" unique_id=1776460427]
+shape = ExtResource("51_gvyib")
+
+[node name="@StaticBody3D@49" type="StaticBody3D" parent="OakGrove" unique_id=1011828981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.224068, 1.9954897, -29.327595)
+
+[node name="@CollisionShape3D@50" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@49" unique_id=988719539]
+shape = ExtResource("52_o87w4")
+
+[node name="@StaticBody3D@51" type="StaticBody3D" parent="OakGrove" unique_id=1023276941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4315782, 1.7585603, -35.315636)
+
+[node name="@CollisionShape3D@52" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@51" unique_id=335684326]
+shape = ExtResource("53_aarry")
+
+[node name="@StaticBody3D@53" type="StaticBody3D" parent="OakGrove" unique_id=1128354031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.493054, 4.3309293, -66.128914)
+
+[node name="@CollisionShape3D@54" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@53" unique_id=1934600536]
+shape = ExtResource("54_1kfr4")
+
+[node name="@StaticBody3D@55" type="StaticBody3D" parent="OakGrove" unique_id=460747840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.053395, 4.170852, -69.46722)
+
+[node name="@CollisionShape3D@56" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@55" unique_id=49172976]
+shape = ExtResource("55_j22no")
+
+[node name="@StaticBody3D@57" type="StaticBody3D" parent="OakGrove" unique_id=349683753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.716286, 2.5370412, -42.36556)
+
+[node name="@CollisionShape3D@58" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@57" unique_id=566446529]
+shape = ExtResource("56_5h0ky")
+
+[node name="@StaticBody3D@59" type="StaticBody3D" parent="OakGrove" unique_id=1358085599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.76637, 5.780042, -64.65789)
+
+[node name="@CollisionShape3D@60" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@59" unique_id=477573719]
+shape = ExtResource("57_vggv2")
+
+[node name="@StaticBody3D@61" type="StaticBody3D" parent="OakGrove" unique_id=78874997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.336615, 1.7652003, -28.542747)
+
+[node name="@CollisionShape3D@62" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@61" unique_id=672519722]
+shape = ExtResource("58_lmgat")
+
+[node name="@StaticBody3D@63" type="StaticBody3D" parent="OakGrove" unique_id=569884732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.120396, 2.7675872, -44.713417)
+
+[node name="@CollisionShape3D@64" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@63" unique_id=1537547589]
+shape = ExtResource("59_0pxy8")
+
+[node name="@StaticBody3D@65" type="StaticBody3D" parent="OakGrove" unique_id=280636772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.753572, 4.091505, -62.58134)
+
+[node name="@CollisionShape3D@66" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@65" unique_id=1899676437]
+shape = ExtResource("60_7ycc2")
+
+[node name="@StaticBody3D@67" type="StaticBody3D" parent="OakGrove" unique_id=1047727742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.846184, 7.029451, -66.5577)
+
+[node name="@CollisionShape3D@68" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@67" unique_id=413372431]
+shape = ExtResource("61_1637j")
+
+[node name="@StaticBody3D@69" type="StaticBody3D" parent="OakGrove" unique_id=819470362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.76483, 2.1655765, -45.3605)
+
+[node name="@CollisionShape3D@70" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@69" unique_id=499235297]
+shape = ExtResource("62_abwnm")
+
+[node name="@StaticBody3D@71" type="StaticBody3D" parent="OakGrove" unique_id=736750935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.780205, 3.0089803, -50.20374)
+
+[node name="@CollisionShape3D@72" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@71" unique_id=1793936138]
+shape = ExtResource("63_4ueg2")
+
+[node name="@StaticBody3D@73" type="StaticBody3D" parent="OakGrove" unique_id=651829833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.738922, 1.843266, -36.434742)
+
+[node name="@CollisionShape3D@74" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@73" unique_id=1214670582]
+shape = ExtResource("64_vv4ge")
+
+[node name="@StaticBody3D@75" type="StaticBody3D" parent="OakGrove" unique_id=838194518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.33327, 2.8092651, -53.55351)
+
+[node name="@CollisionShape3D@76" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@75" unique_id=1456770220]
+shape = ExtResource("65_e1vg6")
+
+[node name="@StaticBody3D@77" type="StaticBody3D" parent="OakGrove" unique_id=85396165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8161643, 9.496577, -82.20198)
+
+[node name="@CollisionShape3D@78" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@77" unique_id=1950779276]
+shape = ExtResource("66_83sta")
+
+[node name="@StaticBody3D@79" type="StaticBody3D" parent="OakGrove" unique_id=1212751516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.65746, 2.544794, -43.157944)
+
+[node name="@CollisionShape3D@80" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@79" unique_id=638436422]
+shape = ExtResource("67_66wx8")
+
+[node name="@StaticBody3D@81" type="StaticBody3D" parent="OakGrove" unique_id=117300508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.33167, 3.9194376, -59.706444)
+
+[node name="@CollisionShape3D@82" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@81" unique_id=2146446676]
+shape = ExtResource("68_lvfxo")
+
+[node name="@StaticBody3D@83" type="StaticBody3D" parent="OakGrove" unique_id=1119277290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.487806, 2.8903618, -56.248222)
+
+[node name="@CollisionShape3D@84" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@83" unique_id=1617701157]
+shape = ExtResource("69_3fovy")
+
+[node name="@StaticBody3D@85" type="StaticBody3D" parent="OakGrove" unique_id=827785761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.716656, 4.017846, -52.337257)
+
+[node name="@CollisionShape3D@86" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@85" unique_id=250238980]
+shape = ExtResource("70_ebwc4")
+
+[node name="@StaticBody3D@87" type="StaticBody3D" parent="OakGrove" unique_id=953956117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.027552, 3.6184406, -66.1169)
+
+[node name="@CollisionShape3D@88" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@87" unique_id=407971030]
+shape = ExtResource("71_gmkcd")
+
+[node name="@StaticBody3D@89" type="StaticBody3D" parent="OakGrove" unique_id=2083672403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.123493, 7.5012064, -72.19173)
+
+[node name="@CollisionShape3D@90" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@89" unique_id=186038919]
+shape = ExtResource("72_8s5n5")
+
+[node name="@StaticBody3D@91" type="StaticBody3D" parent="OakGrove" unique_id=122600378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.240494, 4.911823, -55.472404)
+
+[node name="@CollisionShape3D@92" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@91" unique_id=843213721]
+shape = ExtResource("73_fec1x")
+
+[node name="@StaticBody3D@93" type="StaticBody3D" parent="OakGrove" unique_id=910423137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.26194, 2.9550219, -35.20451)
+
+[node name="@CollisionShape3D@94" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@93" unique_id=366520547]
+shape = ExtResource("74_rnkyb")
+
+[node name="@StaticBody3D@95" type="StaticBody3D" parent="OakGrove" unique_id=390188819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3423498, 2.8013308, -58.49951)
+
+[node name="@CollisionShape3D@96" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@95" unique_id=1757026250]
+shape = ExtResource("75_ycldt")
+
+[node name="@StaticBody3D@97" type="StaticBody3D" parent="OakGrove" unique_id=2073487392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.73922, 2.0640318, -26.636572)
+
+[node name="@CollisionShape3D@98" type="CollisionShape3D" parent="OakGrove/@StaticBody3D@97" unique_id=1079986009]
+shape = ExtResource("76_0u434")
+
+[node name="NeighbourHomes" type="Node3D" parent="." unique_id=170326305]
+
+[node name="Neighbour home 1" type="Node3D" parent="NeighbourHomes" unique_id=1142848643]
+transform = Transform3D(0.99820054, 0, -0.059964005, 0, 1, 0, 0.059964005, 0, 0.99820054, 25, 0.11742138, -10)
+
+[node name="NeighbourHouse" type="MeshInstance3D" parent="NeighbourHomes/Neighbour home 1" unique_id=1125320410]
+mesh = ExtResource("77_pq8ar")
+
+[node name="NeighbourHouseCollision" type="StaticBody3D" parent="NeighbourHomes/Neighbour home 1/NeighbourHouse" unique_id=818881361]
+
+[node name="@CollisionShape3D@99" type="CollisionShape3D" parent="NeighbourHomes/Neighbour home 1/NeighbourHouse/NeighbourHouseCollision" unique_id=1392340086]
+shape = ExtResource("78_78e0m")
+
+[node name="Neighbour home 2" type="Node3D" parent="NeighbourHomes" unique_id=764542383]
+transform = Transform3D(0.997551, 0, 0.06994285, 0, 1, 0, -0.06994285, 0, 0.997551, -27, 0.119298115, -9)
+
+[node name="NeighbourHouse" type="MeshInstance3D" parent="NeighbourHomes/Neighbour home 2" unique_id=2024181860]
+mesh = ExtResource("77_pq8ar")
+
+[node name="NeighbourHouseCollision" type="StaticBody3D" parent="NeighbourHomes/Neighbour home 2/NeighbourHouse" unique_id=1603775046]
+
+[node name="@CollisionShape3D@100" type="CollisionShape3D" parent="NeighbourHomes/Neighbour home 2/NeighbourHouse/NeighbourHouseCollision" unique_id=2062948986]
+shape = ExtResource("78_78e0m")
+
+[node name="Neighbour home 3" type="Node3D" parent="NeighbourHomes" unique_id=1021507217]
+transform = Transform3D(0.99680173, 0, -0.07991469, 0, 1, 0, 0.07991469, 0, 0.99680173, -53, 0.13609323, -17)
+
+[node name="NeighbourHouse" type="MeshInstance3D" parent="NeighbourHomes/Neighbour home 3" unique_id=648466391]
+mesh = ExtResource("77_pq8ar")
+
+[node name="NeighbourHouseCollision" type="StaticBody3D" parent="NeighbourHomes/Neighbour home 3/NeighbourHouse" unique_id=908799783]
+
+[node name="@CollisionShape3D@101" type="CollisionShape3D" parent="NeighbourHomes/Neighbour home 3/NeighbourHouse/NeighbourHouseCollision" unique_id=919961796]
+shape = ExtResource("78_78e0m")
+
+[node name="MorningAtmosphere" type="WorldEnvironment" parent="." unique_id=1958308759]
+environment = SubResource("Environment_m0jgu")
+
+[node name="WarmMorningSun" type="DirectionalLight3D" parent="." unique_id=1325981378]
+transform = Transform3D(0.7431448, 0.40269282, -0.5343915, 0, 0.79863554, 0.601815, 0.6691306, -0.44723567, 0.59350187, 0, 0, 0)
+light_color = Color(1, 0.8901961, 0.7254902, 1)
+light_energy = 0.65
+shadow_enabled = true
+shadow_bias = 0.12
+directional_shadow_max_distance = 70.0
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=609843902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.15, 16)
+floor_max_angle = 0.83775806
+floor_snap_length = 0.36
+
+[node name="Body" type="CollisionShape3D" parent="Player" unique_id=1125775978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = ExtResource("79_db5yr")
+
+[node name="Eyes" type="Camera3D" parent="Player" unique_id=1488354739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
+fov = 73.0
+near = 0.06
+far = 350.0
+
+[node name="Overview" type="Camera3D" parent="." unique_id=1156928771]
+transform = Transform3D(0.8288961, -0.17173573, 0.53238904, 0, 0.95171, 0.30699846, -0.5594026, -0.25446984, 0.7888687, 27, 18, 39)
+fov = 45.428825
+far = 450.0
+
+[node name="SavedViews" type="Node3D" parent="." unique_id=1130423010]
+
+[node name="01 - Aangan in its neighbourhood" type="Camera3D" parent="SavedViews" unique_id=322513110]
+transform = Transform3D(0.8288961, -0.17173573, 0.53238904, 0, 0.95171, 0.30699846, -0.5594026, -0.25446984, 0.7888687, 27, 18, 39)
+fov = 45.428825
+far = 450.0
+
+[node name="02 - Arriving home along the lane" type="Camera3D" parent="SavedViews" unique_id=580266509]
+transform = Transform3D(0.78643537, -0.056057215, 0.6151236, 0, 0.9958732, 0.090755545, -0.6176726, -0.07137337, 0.7831899, 17, 4.8, 24)
+fov = 50.692352
+far = 450.0
+
+[node name="03 - Village landscape overview" type="Camera3D" parent="SavedViews" unique_id=1014843088]
+transform = Transform3D(0.8104217, -0.21635693, 0.5444321, 0, 0.92930776, 0.36930624, -0.58584696, -0.2992938, 0.75313115, 65, 43, 66)
+fov = 45.428825
+far = 450.0
+
+[node name="04 - Bike and front courtyard" type="Camera3D" parent="SavedViews" unique_id=1791241682]
+transform = Transform3D(0.8052126, -0.025884995, 0.59242094, 0, 0.9990468, 0.04365194, -0.59298617, -0.03514909, 0.8044451, 9, 2.6, 15)
+fov = 61.927517
+far = 450.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1972113698]
+
+[node name="Layout" type="Control" parent="HUD" unique_id=49296233]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="@Label@102" type="Label" parent="HUD/Layout" unique_id=1105323016]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 24.0
+offset_bottom = 18.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 23
+text = "3D LIFE CITY"
+
+[node name="Mode" type="Label" parent="HUD/Layout" unique_id=1916543858]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 49.0
+offset_right = 25.0
+offset_bottom = 49.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 13
+text = "AANGAN NEIGHBOURHOOD  /  Explore on foot"
+
+[node name="@Label@103" type="Label" parent="HUD/Layout" unique_id=934074436]
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -1316.0
+offset_right = 534.0
+offset_bottom = -1296.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 14
+text = "WASD  Walk    Shift  Run    Space  Jump    F  Overview    R  Home    Esc  Mouse"

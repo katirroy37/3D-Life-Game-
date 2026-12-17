@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" uid="uid://dn5koenkaklp1" path="res://environment/assets/sky/sky.gdshader" id="1_sky"]
+
+[resource]
+resource_name = "VillageSkyMaterial"
+shader = ExtResource("1_sky")
+shader_parameter/zenith_color = Color(0.15, 0.33, 0.55, 1)
+shader_parameter/mid_color = Color(0.37, 0.59, 0.78, 1)
+shader_parameter/horizon_color = Color(0.76, 0.83, 0.86, 1)
+shader_parameter/mid_height = 0.32
+shader_parameter/zenith_height = 0.72
+shader_parameter/sun_core_color = Color(1, 0.97, 0.88, 1)
+shader_parameter/sun_color = Color(1, 0.84, 0.58, 1)
+shader_parameter/sun_radius = 0.59
+shader_parameter/sun_softness = 0.19
+shader_parameter/sun_energy = 5.0
+shader_parameter/halo_inner_radius = 1.6
+shader_parameter/halo_outer_radius = 13.0
+shader_parameter/halo_energy = 0.52
+shader_parameter/horizon_glow_energy = 0.19
+shader_parameter/glow_azimuth_power = 2.5
+shader_parameter/ground_color = Color(0.38, 0.44, 0.36, 1)
+shader_parameter/ground_horizon_color = Color(0.7, 0.8, 0.8, 1)
+

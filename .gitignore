@@ -1,0 +1,39 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+export.cfg
+export_credentials.cfg
+
+# Build / export outputs
+*.apk
+*.aab
+*.exe
+*.pck
+*.wasm
+*.dmg
+*.zip
+builds/
+build/
+
+# Unused / heavy editor plugin binaries & updater cache
+addons/ziva_agent/
+addons/.godot_ai_update/
+
+# Verification screenshots & check folders (not used by the game)
+environment/assets/grass/ingame/
+environment/assets/grass/preview_grass_*.png
+environment/assets/grass/preview_grass_*.png.import
+environment/assets/river/road_check/
+
+# Blender source / autosave & temp / log files
+*.blend
+*.blend1
+*.blend2
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+

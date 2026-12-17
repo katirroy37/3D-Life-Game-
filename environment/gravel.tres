@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/road.gdshader" id="1_road"]
+
+[resource]
+shader = ExtResource("1_road")
+shader_parameter/gravel = true
