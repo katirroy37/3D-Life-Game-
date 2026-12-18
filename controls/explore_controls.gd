@@ -8,13 +8,20 @@ const INK := Color("11202be0")
 const GLASS := Color("11202ba6")
 const MINT := Color("82f3ce")
 const WHITE := Color("f6fafb")
-const KEYS := {KEY_SPACE:"jump", KEY_B:"bridge", KEY_R:"home", KEY_M:"map",
-	KEY_F:"overview", KEY_V:"river", KEY_EQUAL:"closer", KEY_MINUS:"farther"}
+var mode := ""
+const KEYS := {KEY_E:"bike", KEY_Z:"bank", KEY_SPACE:"jump", KEY_B:"bridge", KEY_R:"home", KEY_M:"map",
+	KEY_F:"overview", KEY_V:"river", KEY_C:"sit", KEY_1:"samba", KEY_2:"ymca",
+	KEY_EQUAL:"closer", KEY_MINUS:"farther"}
 const STICK_RADIUS := 78.0
 var touch_mode := OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
 var stick := Vector2.ZERO
+var turn_key := 0.0
+var turn_time := 0.0
 var stick_center := Vector2.ZERO
 var sprint := false
+var sitting := false
+var menu_open := false
+var has_menu := false
 var view := ""
 var location := "Aangan"
 var heading := 0
@@ -29,19 +36,40 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(layout_controls)
 	layout_controls()
-	if not touch_mode and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+	if not menu_open and not touch_mode and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func set_menu_open(open: bool) -> void:
+	menu_open = open
+	clear_input()
+	if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+		if open or touch_mode:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	queue_redraw()
+
+func set_touch_preview(enabled: bool) -> void:
+	touch_mode = enabled
+	clear_input()
+	if not menu_open and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if enabled else Input.MOUSE_MODE_CAPTURED
+	queue_redraw()
 
 func layout_controls() -> void:
 	stick_center = Vector2(152, size.y-147)
-	buttons = {"home":Vector2(size.x-274,65), "bridge":Vector2(size.x-168,65),
+	buttons = {"bike":size-Vector2(334,205),"bank":Vector2(316,65),"home":Vector2(size.x-274,65), "bridge":Vector2(size.x-168,65),
 		"map":Vector2(size.x-62,65), "jump":size-Vector2(110,116),
-		"run":size-Vector2(244,102), "closer":size-Vector2(66,320),
-		"farther":size-Vector2(66,232)}
+		"run":size-Vector2(244,102), "sit":size-Vector2(196,216),
+		"closer":size-Vector2(66,320), "farther":size-Vector2(66,232)}
+	if has_menu:
+		buttons["menu"] = Vector2(size.x-380,65)
 	queue_redraw()
 
 func clear_input() -> void:
 	fingers.clear()
+	turn_key = 0
+	turn_time = 0
 	stick = Vector2.ZERO
 	sprint = false
 	mouse_held = false
@@ -65,12 +93,25 @@ func update_status(place: String, yaw: float) -> void:
 		heading = degrees
 		queue_redraw()
 
-func move_axis() -> Vector2:
-	if not focused or not view.is_empty(): return Vector2.ZERO
-	if stick != Vector2.ZERO: return stick
+func move_axis(dt: float) -> Vector2:
+	if menu_open or not focused or not view.is_empty(): return Vector2.ZERO
+	if stick != Vector2.ZERO:
+		turn_key = 0
+		return stick
+	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+	if mode == "bike": right = right or Input.is_physical_key_pressed(KEY_B)
 	var keys := Vector2(
-		float(Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+		float(right) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
+	if mode == "bike":
+		# A tap corrects the line. A held key builds steering and eases the throttle.
+		if keys.x != turn_key: turn_time = 0
+		turn_key = keys.x
+		if turn_key != 0: turn_time += dt
+		var strength := smoothstep(.045,.30,turn_time) if turn_key != 0 else 0.0
+		keys.x *= lerpf(.54,.74,strength)
+		if keys.y < 0: keys.y *= lerpf(1.0,.76,strength)
+		return keys
 	return keys.limit_length()
 
 func running() -> bool:
@@ -88,11 +129,13 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		return
 	for action in buttons:
 		if not view.is_empty() and action != "map": continue
+		if skip_button(action): continue
 		var radius := 69.0 if action == "jump" else 45.0
 		if pos.distance_to(buttons[action]) > radius: continue
 		if action == "run":
 			sprint = not sprint
 		else:
+			if action == "jump" and mode == "bike": fingers[index] = "brake"
 			command.emit(action)
 		queue_redraw()
 		return
@@ -109,6 +152,7 @@ func set_stick(pos: Vector2) -> void:
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
+	if menu_open: return
 	if event is InputEventScreenTouch:
 		handle_touch(event.index,event.position,event.pressed and not event.canceled)
 	elif event is InputEventScreenDrag:
@@ -120,11 +164,15 @@ func _input(event: InputEvent) -> void:
 		if key in [KEY_ESCAPE,KEY_TAB]:
 			if not view.is_empty():
 				command.emit("back")
+				get_viewport().set_input_as_handled()
+			elif has_menu:
+				command.emit("menu")
+				get_viewport().set_input_as_handled()
 			else:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 		elif key == KEY_H:
 			show_help = not show_help
-		elif KEYS.has(key):
+		elif KEYS.has(key) and not (key == KEY_B and mode == "bike"):
 			command.emit(KEYS[key])
 		queue_redraw()
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
@@ -149,7 +197,11 @@ func label(text: String, center: Vector2, px: int, color := WHITE) -> void:
 	var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 	draw_string(font,center+Vector2(-width*.5,px*.35),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 
+func skip_button(action: String) -> bool:
+	return (mode == "swim" and action in ["bike","sit","jump"]) or (mode == "bike" and action == "sit")
+
 func _draw() -> void:
+	if menu_open: return
 	var title := location if view.is_empty() else view
 	var base := Vector2(57,58)
 	panel(Rect2(22,25,235,66),INK,17)
@@ -163,15 +215,20 @@ func _draw() -> void:
 	if touch_mode:
 		for action in buttons:
 			if not view.is_empty() and action != "map": continue
+			if skip_button(action): continue
 			var pos: Vector2 = buttons[action]
-			var active: bool = action=="run" and sprint
-			var r := 60.0 if action=="jump" else 38.0
+			var active: bool = (action=="run" and sprint) or (action=="sit" and sitting)
+			var r := 60.0 if action=="jump" else (32.0 if action=="sit" else 38.0)
 			draw_circle(pos,r,MINT if active else GLASS,true,-1,true)
 			draw_arc(pos,r-1,0,TAU,64,Color(1,1,1,.63),2,true)
 			var text := str(action).capitalize()
 			if action=="map" and not view.is_empty(): text="Back"
 			if action=="closer": text="+"
 			if action=="farther": text="−"
+			if mode == "bike":
+				text = {"bike":"Off","jump":"Brake","run":"Fast"}.get(action,text)
+			elif mode == "swim" and action == "run": text = "Fast"
+			if action == "bank": text = "River"
 			label(text,pos,32 if text.length()==1 else 18,INK if active else WHITE)
 		if view.is_empty():
 			draw_circle(stick_center,STICK_RADIUS+12,GLASS,true,-1,true)
@@ -184,8 +241,11 @@ func _draw() -> void:
 		panel(Rect2(size.x*.5-120,size.y-69,240,46),INK,14)
 		label("F   /   Return to player",Vector2(size.x*.5,size.y-46),17)
 	elif show_help:
-		var hints := ["WASD  Move","Shift  Run","Space  Jump","Mouse  Look","Scroll  Zoom","M  Map","B  Bridge","R  Home","H  Hide"]
-		var per_row := 5 if size.x < 1040 else 9
+		var hints := ["WASD  Move","Shift  Run","Space  Jump","C  Sit","E  Bike","Z  River","Mouse  Look","M  Map","B  Bridge","R  Home","H  Hide"]
+		if mode == "bike": hints = ["W/S  Drive / Reverse","A  Left","D or B  Right","Space  Brake","Shift  Fast","E  Get off","M  Map"]
+		if mode == "swim": hints = ["WASD  Swim","Shift  Fast","Mouse  Look","B  Bridge","R  Home"]
+		if has_menu: hints.append("Esc  Menu")
+		var per_row := 6 if size.x < 1200 else 12
 		for row in range(ceili(float(hints.size())/per_row)):
 			var items := hints.slice(row*per_row,(row+1)*per_row)
 			var line := "      ".join(items)
@@ -193,4 +253,3 @@ func _draw() -> void:
 			var center := Vector2(size.x*.5,size.y-46-row*50)
 			panel(Rect2(center-Vector2(width*.5,21),Vector2(width,42)),INK,13)
 			label(line,center,16)
-

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="3D Life City"
-run/main_scene="res://environment/VillageEnvironment.tscn"
+run/main_scene="res://ui/HomeScreen.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -43,5 +43,5 @@ pointing/emulate_mouse_from_touch=false
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-anti_aliasing/quality/msaa_3d=1
 textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1

@@ -1,0 +1,6 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://ui/home_screen.gd" id="1_home_script"]
+
+[node name="HomeScreen" type="Node3D"]
+script = ExtResource("1_home_script")
