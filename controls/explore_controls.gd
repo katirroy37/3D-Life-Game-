@@ -30,6 +30,9 @@ var buttons := {}
 var show_help := true
 var mouse_held := false
 var focused := true
+var bike_axis := Vector2.ZERO
+var bike_brake := false
+var bike_hud_active := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,6 +76,8 @@ func clear_input() -> void:
 	stick = Vector2.ZERO
 	sprint = false
 	mouse_held = false
+	bike_axis = Vector2.ZERO
+	bike_brake = false
 	queue_redraw()
 
 func _notification(what: int) -> void:
@@ -98,11 +103,14 @@ func move_axis(dt: float) -> Vector2:
 	if stick != Vector2.ZERO:
 		turn_key = 0
 		return stick
-	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or bike_axis.x > 0.5
 	if mode == "bike": right = right or Input.is_physical_key_pressed(KEY_B)
+	var left := Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or bike_axis.x < -0.5
+	var back := Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or bike_axis.y > 0.5
+	var fwd := Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or bike_axis.y < -0.5
 	var keys := Vector2(
-		float(right) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
-		float(Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
+		float(right) - float(left),
+		float(back) - float(fwd))
 	if mode == "bike":
 		# A tap corrects the line. A held key builds steering and eases the throttle.
 		if keys.x != turn_key: turn_time = 0
@@ -170,7 +178,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			else:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-		elif key == KEY_H:
+		elif key == KEY_H and mode != "bike":
 			show_help = not show_help
 		elif KEYS.has(key) and not (key == KEY_B and mode == "bike"):
 			command.emit(KEYS[key])
@@ -201,7 +209,7 @@ func skip_button(action: String) -> bool:
 	return (mode == "swim" and action in ["bike","sit","jump"]) or (mode == "bike" and action == "sit")
 
 func _draw() -> void:
-	if menu_open: return
+	if menu_open or (bike_hud_active and mode == "bike" and view.is_empty()): return
 	var title := location if view.is_empty() else view
 	var base := Vector2(57,58)
 	panel(Rect2(22,25,235,66),INK,17)

@@ -3,6 +3,7 @@ extends Node3D
 const Motorcycle = preload("res://player/motorcycle.gd")
 const OrbitCamera = preload("res://player/orbit_camera.gd")
 const Controls = preload("res://controls/explore_controls.gd")
+const BikeHUD = preload("res://ui/bike_hud.gd")
 const SPAWN := Vector3(1.0, .15, 16.0)
 const WALK_SPEED := 2.45
 const RUN_SPEED := 6.2
@@ -21,6 +22,7 @@ signal menu_requested
 @onready var model := get_node_or_null("Player/Model")
 @onready var orbit := OrbitCamera.new(player)
 var controls := Controls.new()
+var bike_hud: Control
 var start_in_menu := false
 var menu_open := false
 var overview_mode := false
@@ -36,7 +38,12 @@ func _ready() -> void:
 	controls.menu_open = start_in_menu
 	controls.has_menu = start_in_menu
 	menu_open = start_in_menu
+	bike_hud = BikeHUD.new()
+	bike_hud.visible = false
+	bike_hud.action_pressed.connect(on_bike_hud_action)
+	$HUD.add_child(bike_hud)
 	$HUD.add_child(controls)
+	controls.bike_hud_active = true
 	controls.command.connect(on_command)
 	controls.look.connect(rotate_view)
 	controls.zoom.connect(orbit.change_zoom)
@@ -67,12 +74,12 @@ func clamp_to_world_bounds(dt: float) -> void:
 	var hit := false
 	var cx := clampf(p.x, WORLD_MIN_X, WORLD_MAX_X)
 	var cz := clampf(p.z, WORLD_MIN_Z, WORLD_MAX_Z)
-	if not is_equal_approx(cx, p.x):
+	if absf(cx - p.x) > 0.0001:
 		if (p.x < WORLD_MIN_X and player.velocity.x < 0.0) or (p.x > WORLD_MAX_X and player.velocity.x > 0.0):
 			player.velocity.x = 0.0
 		p.x = cx
 		hit = true
-	if not is_equal_approx(cz, p.z):
+	if absf(cz - p.z) > 0.0001:
 		if (p.z < WORLD_MIN_Z and player.velocity.z < 0.0) or (p.z > WORLD_MAX_Z and player.velocity.z > 0.0):
 			player.velocity.z = 0.0
 		p.z = cz
@@ -101,7 +108,10 @@ func activate_menu_camera() -> void:
 func set_menu_mode(open: bool) -> void:
 	menu_open = open
 	controls.set_menu_open(open)
-	if riding: motor.engine.stream_paused = open
+	if riding:
+		motor.engine.stream_paused = open
+		if motor.horn: motor.horn.stream_paused = open
+	_sync_bike_hud()
 	if open:
 		overview_mode = false
 		jump_buffer = 0.0
@@ -164,19 +174,25 @@ func show_view(path: String) -> void:
 	if overview_mode and (get_node(path).current or (controls.touch_mode and path == "WholeMap")):
 		return_to_player()
 		return
-	if riding: motor.engine.stream_paused = true
+	if riding:
+		motor.engine.stream_paused = true
+		if motor.horn: motor.horn.stream_paused = true
 	overview_mode = true
 	jump_buffer = 0.0
 	player.velocity.x = 0
 	player.velocity.z = 0
 	get_node(path).current = true
 	controls.set_view({"WholeMap":"World map","RiverOverview":"River valley","Overview":"Village"}.get(path,path))
+	_sync_bike_hud()
 
 func return_to_player() -> void:
-	if riding: motor.engine.stream_paused = false
+	if riding:
+		motor.engine.stream_paused = false
+		if motor.horn: motor.horn.stream_paused = false
 	overview_mode = false
 	camera.current = true
 	controls.set_view("")
+	_sync_bike_hud()
 
 func toggle_overview() -> void:
 	if overview_mode: return_to_player()
@@ -228,6 +244,16 @@ func _physics_process(delta: float) -> void:
 			model.update_motion(player.velocity, player.is_on_floor(), delta, Vector2.ZERO, orbit.yaw)
 		return
 	if overview_mode: return
+	if riding and bike_hud and bike_hud.visible:
+		controls.bike_axis = bike_hud.get_axis_override()
+		controls.bike_brake = bike_hud.brake_held
+		if motor:
+			motor.set_horn(bike_hud.horn_held)
+	else:
+		controls.bike_axis = Vector2.ZERO
+		controls.bike_brake = false
+		if motor and not riding:
+			motor.set_horn(false)
 	var axis := controls.move_axis(delta)
 	var direction := Vector3(axis.x,0,axis.y).rotated(Vector3.UP,orbit.yaw)
 	if riding:
@@ -313,6 +339,7 @@ func stop_special():
 	swimming = false
 	orbit.pivot_height = 1.26
 	jump_buffer = 0
+	_sync_bike_hud()
 	grace = 0
 	player.velocity = Vector3.ZERO
 	player.floor_snap_length = .36
@@ -351,6 +378,38 @@ func toggle_bike():
 	orbit.zoom = maxf(orbit.zoom,4.6)
 	orbit.pivot_height = 1.08
 	pose_rider()
+	_sync_bike_hud()
+	if bike_hud and bike_hud.visible:
+		bike_hud.sync(motor, area_name(), controls.running(), 0.0)
+
+func _sync_bike_hud() -> void:
+	if bike_hud == null: return
+	var active := riding and not menu_open and not overview_mode and controls.view.is_empty()
+	bike_hud.visible = active
+	if not active:
+		bike_hud.clear_holds()
+		controls.bike_axis = Vector2.ZERO
+		controls.bike_brake = false
+		if motor: motor.set_horn(false)
+
+func on_bike_hud_action(action: String) -> void:
+	match action:
+		"turn_l":
+			if motor: motor.set_indicator(-1 if motor.indicator != -1 else 0)
+		"turn_r":
+			if motor: motor.set_indicator(1 if motor.indicator != 1 else 0)
+		"beam":
+			if motor: motor.set_beam((motor.beam_level + 1) % 3)
+		"stand":
+			if motor: motor.toggle_stand()
+		"sport":
+			controls.sprint = not controls.sprint
+		"bike":
+			if riding and absf(speed) > 1.0:
+				if bike_hud: bike_hud.show_park_hint()
+			on_command("bike")
+		_:
+			on_command(action)
 
 func pose_rider():
 	model.global_transform = bike.global_transform * Transform3D(Basis.IDENTITY,model.RIDER_OFFSET)
@@ -359,7 +418,8 @@ func pose_rider():
 
 func drive(axis: Vector2,dt: float):
 	var prev := heading
-	motor.update(axis,controls.running(),Input.is_key_pressed(KEY_SPACE) or controls.fingers.values().has("brake"),dt)
+	var braking_input := Input.is_key_pressed(KEY_SPACE) or controls.fingers.values().has("brake") or controls.bike_brake
+	motor.update(axis,controls.running(),braking_input,dt)
 	var p := player.position
 	if p.y < -.35 and absf(p.z-river_center(p.x)) < 29:
 		bike.position = Vector3(8.9,.035,6.65)
@@ -381,6 +441,9 @@ func drive(axis: Vector2,dt: float):
 	elif motor.blocked: status = "Turn / Reverse"
 	elif speed < -.05: status = "R  %d km/h" % roundi(absf(speed)*3.6)
 	controls.update_status(status,orbit.yaw)
+	if bike_hud and bike_hud.visible:
+		var place := "Map boundary" if boundary_notice > 0.0 else area_name()
+		bike_hud.sync(motor, place, controls.running(), dt)
 
 func enter_water():
 	stop_special()

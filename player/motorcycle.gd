@@ -31,10 +31,20 @@ var tuck := 0.0
 var travel := 0.0
 var camera_delay := 0.0
 var engine := AudioStreamPlayer.new()
+var horn := AudioStreamPlayer.new()
+var headlight: SpotLight3D
+var blink_l_mesh: MeshInstance3D
+var blink_r_mesh: MeshInstance3D
 var tail_light: StandardMaterial3D
 var gear := 0
-const UP := [6.6,11.5,16.5]
-const RATIOS := [460.0,336.0,268.0,231.0]
+var rpm := 1450.0
+var beam_level := 0 # 0=Off, 1=Low, 2=High
+var indicator := 0 # -1=Left, 0=Off, 1=Right
+var blink_on := false
+var stand_down := false
+var last_throttle := 0.0
+const UP := [6.8,12.2,18.0,24.5]
+const RATIOS := [460.0,336.0,268.0,224.0,196.0]
 
 func _init(player: CharacterBody3D, apache: Node3D):
 	body = player
@@ -50,6 +60,7 @@ func _init(player: CharacterBody3D, apache: Node3D):
 	engine.stream = preload("res://player/motor.res")
 	engine.name = "Engine"
 	bike.add_child(engine)
+	_setup_horn_and_lights()
 	var frame := bike.get_node("Frame") as MeshInstance3D
 	var lamp := (frame.mesh as ArrayMesh).surface_find_by_name("Ruby lens")
 	if lamp >= 0:
@@ -64,6 +75,8 @@ func start(yaw: float):
 	engine.pitch_scale = .49
 	engine.play()
 	gear = 0
+	rpm = 1450.0
+	stand_down = false
 	heading = yaw
 	grounded = true
 	foot_down = 1.0
@@ -78,8 +91,92 @@ func start(yaw: float):
 	suspension(Vector3.BACK.rotated(Vector3.UP,heading),1.0)
 	bike.reset_physics_interpolation()
 
+func _setup_horn_and_lights() -> void:
+	# Procedural dual-tone Apache horn audio (no external WAV asset required)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	var samples := 2205
+	wav.loop_end = samples
+	var buf := PackedByteArray()
+	buf.resize(samples * 2)
+	for i in samples:
+		var t := float(i) / 22050.0
+		var s := sin(TAU * 420.0 * t) * 0.55 + sin(TAU * 525.0 * t) * 0.45
+		s = clampf(s * 1.4, -0.95, 0.95)
+		buf.encode_s16(i * 2, int(s * 16000.0))
+	wav.data = buf
+	horn.stream = wav
+	horn.volume_db = -8.0
+	horn.name = "Horn"
+	bike.add_child(horn)
+
+	headlight = SpotLight3D.new()
+	headlight.name = "HeadlightBeam"
+	headlight.light_color = Color("fff3d1")
+	headlight.position = Vector3(0.0, 0.88, 0.72)
+	headlight.rotation_degrees = Vector3(-168.0, 0.0, 0.0)
+	headlight.spot_angle = 36.0
+	headlight.spot_range = 30.0
+	headlight.light_energy = 0.0
+	headlight.visible = false
+	bike.add_child(headlight)
+
+	blink_l_mesh = _make_blinker(Vector3(0.18, 0.72, -0.78))
+	blink_r_mesh = _make_blinker(Vector3(-0.18, 0.72, -0.78))
+
+func _make_blinker(pos: Vector3) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var sp := SphereMesh.new()
+	sp.radius = 0.038
+	sp.height = 0.076
+	m.mesh = sp
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("ffae19")
+	mat.emission_enabled = true
+	mat.emission = Color("ff9d00")
+	mat.emission_energy_multiplier = 4.0
+	m.material_override = mat
+	m.position = pos
+	m.visible = false
+	bike.add_child(m)
+	return m
+
+func set_beam(level: int) -> void:
+	beam_level = posmod(level, 3)
+	if headlight:
+		headlight.visible = beam_level > 0
+		headlight.light_energy = 2.8 if beam_level == 1 else (5.6 if beam_level == 2 else 0.0)
+		headlight.spot_range = 28.0 if beam_level == 1 else 52.0
+		headlight.spot_angle = 34.0 if beam_level == 1 else 44.0
+
+func set_indicator(dir: int) -> void:
+	indicator = 0 if indicator == dir else dir
+	if indicator == 0:
+		if blink_l_mesh: blink_l_mesh.visible = false
+		if blink_r_mesh: blink_r_mesh.visible = false
+
+func set_horn(on: bool) -> void:
+	if on and not horn.playing:
+		horn.play()
+	elif not on and horn.playing:
+		horn.stop()
+
+func toggle_stand() -> bool:
+	if absf(speed) > 1.5:
+		return false
+	stand_down = not stand_down
+	if stand_down:
+		speed = 0.0
+	return true
+
 func stop():
 	engine.stop()
+	set_horn(false)
+	stand_down = false
+	if blink_l_mesh: blink_l_mesh.visible = false
+	if blink_r_mesh: blink_r_mesh.visible = false
 	if tail_light: tail_light.emission_energy_multiplier = .02
 	body.get_node("Body").shape = foot_shape
 	body.floor_constant_speed = false
@@ -102,15 +199,24 @@ func update(axis: Vector2,fast: bool,held: bool,dt: float):
 	var previous := body.position
 	var old_speed := speed
 	var throttle := clampf(-axis.y*1.12,-1,1)
+	if stand_down and throttle > 0.0:
+		throttle = 0.0
+	last_throttle = throttle
 	var brake := braking or held
 	var stopping := brake or speed*throttle < -.01
-	var vmax := (20.5 if fast else 13.5) if throttle > 0 else 3.1
-	var drive_force := (7.7-.19*absf(speed)) if throttle > 0 else 4.6
+	var vmax := (33.4 if fast else 13.5) if throttle > 0 else 3.1
+	var drive_force := ((11.2-.14*absf(speed)) if fast else (7.7-.19*absf(speed))) if throttle > 0 else 4.6
 	var drag := 1.4+.008*speed*speed
-	var acceleration := 15.5 if stopping else (drag if absf(throttle)<.05 else drive_force)
+	var acceleration := 16.5 if stopping else (drag if absf(throttle)<.05 else drive_force)
 	if grounded:
 		speed = move_toward(speed,0 if stopping else throttle*vmax,dt*acceleration)
 		if is_zero_approx(speed): braking = false
+	if indicator != 0:
+		blink_on = fmod(Time.get_ticks_msec() * 0.001, 0.7) < 0.35
+		if blink_l_mesh: blink_l_mesh.visible = (indicator < 0 and blink_on)
+		if blink_r_mesh: blink_r_mesh.visible = (indicator > 0 and blink_on)
+	else:
+		blink_on = false
 
 	# Bicycle model. At speed, limit lateral acceleration and lean into the turn.
 	var v := absf(speed)
@@ -161,10 +267,11 @@ func engine_feedback(dt: float,throttle: float,stopping: bool):
 	if gear < UP.size() and v > UP[gear]: gear += 1
 	if gear > 0 and v < UP[gear-1] - 1.9: gear -= 1
 	var load := throttle if throttle > 0 and not stopping and not blocked else 0.0
-	var rpm := maxf(1450.0+load*620,v*float(RATIOS[gear])+780+load*450)
+	var target_rpm := clampf(maxf(1450.0+load*650.0, v*float(RATIOS[gear])+820.0+load*480.0), 1450.0, 9000.0)
+	rpm = lerpf(rpm, target_rpm, 1.0 - exp(-10.0 * dt))
 	engine.pitch_scale = lerpf(engine.pitch_scale,rpm/3000.0,1-exp(-7*dt))
 	engine.volume_db = lerpf(engine.volume_db,-26+load*9+v*.16,1-exp(-8*dt))
-	if tail_light: tail_light.emission_energy_multiplier = 3.0 if stopping else .22
+	if tail_light: tail_light.emission_energy_multiplier = 3.0 if stopping else (.65 if beam_level > 0 else .22)
 
 # Sweep above kerb height so a wall stops the tyre, not the rider's centre.
 # For grazing hits, carry momentum along the wall instead of damping it every tick.
