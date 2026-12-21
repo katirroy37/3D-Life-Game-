@@ -5,3 +5,5 @@
 [resource]
 resource_name = "VillageSky"
 sky_material = ExtResource("1_mat")
+radiance_size = 0
+process_mode = 1

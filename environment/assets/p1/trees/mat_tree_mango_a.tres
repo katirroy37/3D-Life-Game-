@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/assets/p1/tree_unified.gdshader" id="1_1y7gm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1y7gm")
+shader_parameter/tip_sway = 0.0
+shader_parameter/sway_start_y = 2.0
+shader_parameter/sway_top_y = 10.0
+shader_parameter/sway_amp = 0.085
+shader_parameter/flutter_amp = 0.028
+shader_parameter/sway_speed = 1.35
+shader_parameter/hue_shift_amt = 0.12
+shader_parameter/warm_tint = null
+shader_parameter/cool_tint = null

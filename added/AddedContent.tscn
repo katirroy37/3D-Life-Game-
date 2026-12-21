@@ -1,0 +1,299 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://added/added_content.gd" id="1_added"]
+[ext_resource type="PackedScene" path="res://added/merged/lighthouse_island_merged.scn" id="2_lighthouse"]
+[ext_resource type="PackedScene" path="res://added/merged/silver_car_merged.scn" id="3_silver"]
+[ext_resource type="PackedScene" path="res://added/merged/blue_car_merged.scn" id="4_blue"]
+[ext_resource type="Script" path="res://added/car_logic.gd" id="5_carlogic"]
+[ext_resource type="PackedScene" path="res://added/merged/bike_stunt_ramp_merged.scn" id="6_ramp"]
+[ext_resource type="PackedScene" path="res://added/eagle/SoaringEagle.tscn" id="7_eagle"]
+[ext_resource type="Script" path="res://added/tractor_logic.gd" id="8_tractorlogic"]
+[ext_resource type="PackedScene" path="res://added/tractor/Indian_Tractor.glb" id="9_tractor"]
+[ext_resource type="Script" path="res://added/rotavator_logic.gd" id="10_rotavatorlogic"]
+[ext_resource type="PackedScene" path="res://added/tractor/Rotavator_lowpoly.glb" id="11_rotavator"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_car"]
+size = Vector3(2.1, 1.1, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape_tractor"]
+size = Vector3(1.85, 1.8, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_rotavator"]
+size = Vector3(1.80, 0.95, 1.55)
+
+[node name="AddedContent" type="Node3D"]
+script = ExtResource("1_added")
+
+[node name="LighthouseHolder" type="Node3D" parent="."]
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, 220, -1.45, -340)
+
+[node name="LighthouseIsland" parent="LighthouseHolder" instance=ExtResource("2_lighthouse")]
+
+[node name="SilverCarHolder" type="Node3D" parent="."]
+transform = Transform3D(-0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5, 15.5, 0.04, 7.5)
+script = ExtResource("5_carlogic")
+car_display_name = "Silver Car (VANTA E01)"
+model_forward_z = 1.0
+accent_color = Color(0.886, 0.91, 0.941, 1)
+
+[node name="CarCollision" type="StaticBody3D" parent="SilverCarHolder"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SilverCarHolder/CarCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape_car")
+
+[node name="SilverCar_VantaE01" parent="SilverCarHolder" instance=ExtResource("3_silver")]
+
+[node name="BlueCarHolder" type="Node3D" parent="."]
+transform = Transform3D(-0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5, 15.5, 0.04, 13.5)
+script = ExtResource("5_carlogic")
+car_display_name = "Blue Car (EV)"
+model_forward_z = -1.0
+accent_color = Color(0.22, 0.74, 0.97, 1)
+
+[node name="CarCollision" type="StaticBody3D" parent="BlueCarHolder"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BlueCarHolder/CarCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape_car")
+
+[node name="BlueCar_EV" parent="BlueCarHolder" instance=ExtResource("4_blue")]
+
+[node name="TractorHolder" type="Node3D" parent="."]
+transform = Transform3D(-0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5, 21.5, 0.034, 10.5)
+script = ExtResource("8_tractorlogic")
+car_display_name = "Indian Tractor"
+model_forward_z = -1.0
+accent_color = Color(0.937, 0.267, 0.267, 1)
+
+[node name="CarCollision" type="StaticBody3D" parent="TractorHolder"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TractorHolder/CarCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape_tractor")
+
+[node name="IndianTractor" parent="TractorHolder" instance=ExtResource("9_tractor")]
+
+[node name="RotavatorHolder" type="Node3D" parent="."]
+transform = Transform3D(-0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5, 25.14, 0.034, 8.4)
+script = ExtResource("10_rotavatorlogic")
+
+[node name="RotavatorCollision" type="StaticBody3D" parent="RotavatorHolder"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RotavatorHolder/RotavatorCollision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+shape = SubResource("BoxShape_rotavator")
+
+[node name="RotavatorModel" parent="RotavatorHolder" instance=ExtResource("11_rotavator")]
+
+[node name="BikeStuntRampHolder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -252, 0, -160)
+
+[node name="BikeStuntRamp" parent="BikeStuntRampHolder" instance=ExtResource("6_ramp")]
+
+[node name="BikeStuntRampEastHolder" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 152, 0, -207)
+
+[node name="BikeStuntRampEast" parent="BikeStuntRampEastHolder" instance=ExtResource("6_ramp")]
+
+[node name="SkyEagles" type="Node3D" parent="."]
+
+[node name="Eagle_AanganHome" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26, 2)
+zone_label = "Aangan Home"
+speed_mps = 8.0
+orbit_radius_m = 24.0
+orbit_aspect = 0.88
+wander_amplitude_m = 3.5
+turn_right = true
+altitude_variation_m = 2.5
+initial_phase_deg = 20.0
+bird_scale = 1.35
+use_distant_model = false
+stay_near_home = true
+roam_chance = 0.3
+swoop_chance = 0.25
+
+[node name="Eagle_HighThermal" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 46, -24)
+zone_label = "Aangan High Sky"
+speed_mps = 9.0
+orbit_radius_m = 42.0
+orbit_aspect = 0.92
+wander_amplitude_m = 5.0
+turn_right = false
+altitude_variation_m = 4.0
+initial_phase_deg = 340.0
+bird_scale = 1.7
+use_distant_model = false
+can_swoop = false
+roam_chance = 0.65
+swoop_chance = 0.0
+
+[node name="Eagle_NorthNear" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 50, -68)
+zone_label = "North"
+speed_mps = 8.6
+orbit_radius_m = 32.0
+orbit_aspect = 0.9
+wander_amplitude_m = 4.2
+turn_right = false
+altitude_variation_m = 3.2
+initial_phase_deg = 85.0
+bird_scale = 1.55
+use_distant_model = false
+roam_chance = 0.45
+swoop_chance = 0.4
+
+[node name="Eagle_EastNear" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 33, -12)
+zone_label = "East"
+speed_mps = 8.4
+orbit_radius_m = 30.0
+orbit_aspect = 0.86
+wander_amplitude_m = 4.0
+turn_right = true
+altitude_variation_m = 3.0
+initial_phase_deg = 150.0
+bird_scale = 1.55
+use_distant_model = false
+roam_chance = 0.45
+swoop_chance = 0.4
+
+[node name="Eagle_WestNear" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 35, -8)
+zone_label = "West"
+speed_mps = 8.8
+orbit_radius_m = 32.0
+orbit_aspect = 0.92
+wander_amplitude_m = 4.2
+turn_right = false
+altitude_variation_m = 3.2
+initial_phase_deg = 220.0
+bird_scale = 1.55
+use_distant_model = false
+roam_chance = 0.45
+swoop_chance = 0.4
+
+[node name="Eagle_SouthNear" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 32, 68)
+zone_label = "South"
+speed_mps = 8.2
+orbit_radius_m = 30.0
+orbit_aspect = 0.88
+wander_amplitude_m = 3.8
+turn_right = true
+altitude_variation_m = 2.8
+initial_phase_deg = 305.0
+bird_scale = 1.5
+use_distant_model = false
+roam_chance = 0.45
+swoop_chance = 0.4
+
+[node name="Eagle_NorthRiver" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 64, -175)
+zone_label = "North River"
+speed_mps = 9.6
+orbit_radius_m = 48.0
+orbit_aspect = 0.92
+wander_amplitude_m = 6.0
+turn_right = true
+altitude_variation_m = 4.2
+initial_phase_deg = 45.0
+bird_scale = 1.85
+use_distant_model = true
+roam_chance = 0.35
+swoop_chance = 0.55
+
+[node name="Eagle_EastBridge" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, 70, -75)
+zone_label = "East Bridge"
+speed_mps = 9.2
+orbit_radius_m = 46.0
+orbit_aspect = 0.88
+wander_amplitude_m = 5.5
+turn_right = false
+altitude_variation_m = 4.0
+initial_phase_deg = 115.0
+bird_scale = 1.85
+use_distant_model = true
+roam_chance = 0.6
+swoop_chance = 0.3
+
+[node name="Eagle_WestBridge" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 48, -65)
+zone_label = "West Bridge"
+speed_mps = 9.4
+orbit_radius_m = 46.0
+orbit_aspect = 0.94
+wander_amplitude_m = 5.5
+turn_right = true
+altitude_variation_m = 4.0
+initial_phase_deg = 195.0
+bird_scale = 1.85
+use_distant_model = true
+roam_chance = 0.6
+swoop_chance = 0.3
+
+[node name="Eagle_SouthFields" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 42, 138)
+zone_label = "South Fields"
+speed_mps = 8.9
+orbit_radius_m = 44.0
+orbit_aspect = 0.9
+wander_amplitude_m = 5.0
+turn_right = false
+altitude_variation_m = 3.6
+initial_phase_deg = 265.0
+bird_scale = 1.8
+use_distant_model = true
+roam_chance = 0.55
+swoop_chance = 0.35
+
+[node name="Eagle_RiversideHouse" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 32, -335)
+zone_label = "Riverside House"
+speed_mps = 8.4
+orbit_radius_m = 34.0
+orbit_aspect = 0.9
+wander_amplitude_m = 4.5
+turn_right = true
+altitude_variation_m = 3.2
+initial_phase_deg = 35.0
+bird_scale = 1.5
+use_distant_model = true
+home_roam_radius_m = 250.0
+roam_chance = 0.45
+swoop_chance = 0.4
+
+[node name="Eagle_Lighthouse" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 62, -340)
+zone_label = "Lighthouse Island"
+speed_mps = 9.2
+orbit_radius_m = 44.0
+orbit_aspect = 0.92
+wander_amplitude_m = 5.5
+turn_right = false
+altitude_variation_m = 4.0
+initial_phase_deg = 135.0
+bird_scale = 1.65
+use_distant_model = true
+home_roam_radius_m = 260.0
+roam_chance = 0.45
+swoop_chance = 0.45
+
+[node name="Eagle_FarHills" parent="SkyEagles" instance=ExtResource("7_eagle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 46, -365)
+zone_label = "Far-Bank Hills"
+speed_mps = 9.5
+orbit_radius_m = 48.0
+orbit_aspect = 0.88
+wander_amplitude_m = 6.0
+turn_right = true
+altitude_variation_m = 4.5
+initial_phase_deg = 245.0
+bird_scale = 1.75
+use_distant_model = true
+home_roam_radius_m = 270.0
+roam_chance = 0.5
+swoop_chance = 0.4

@@ -39,4 +39,9 @@ func update(body: CharacterBody3D, camera: Camera3D, delta: float) -> void:
 	var limit := zoom * fraction
 	# Pull in immediately at a wall, ease back out after clearing it.
 	distance = minf(limit, lerpf(distance, limit, 1.0 - exp(-10.0 * delta)))
-	camera.global_transform = Transform3D(orientation, pivot + orientation.z * distance)
+	var cam_pos := pivot + orientation.z * distance
+	# Never dip below the river water surface (y = 0.0) inside the river corridor.
+	var river_z := -186.0 + 7.0 * sin(cam_pos.x * 0.014) + 3.0 * sin(cam_pos.x * 0.031)
+	if absf(cam_pos.z - river_z) < 31.0 and cam_pos.y < 0.35:
+		cam_pos.y = 0.35
+	camera.global_transform = Transform3D(orientation, cam_pos)

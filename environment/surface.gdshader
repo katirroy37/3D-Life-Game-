@@ -19,8 +19,9 @@ float noise2(vec2 p) {
 void vertex() {
     world_position = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
     if (grass_wind) {
-        float amount = clamp(VERTEX.y,0.0,0.4);
-        VERTEX.x += sin(TIME*1.1+world_position.x*1.7+world_position.z*.8)*amount*.11;
+        // Gentle stationary micro-shimmer without drifting hillside roots
+        float amount = clamp(fract(abs(VERTEX.y) * 3.0), 0.0, 0.25);
+        VERTEX.x += sin(TIME * 1.4 + world_position.x * 1.7 + world_position.z * 0.8) * amount * 0.03;
     }
 }
 void fragment() {

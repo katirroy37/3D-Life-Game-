@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/vegetation/shaders/grass_wind.gdshader" id="1_6xe3y"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6xe3y")
+shader_parameter/root_color = null
+shader_parameter/top_color = null
+shader_parameter/length_scale = 1.8
+shader_parameter/use_vertex_color = true
+shader_parameter/wind_amp = 0.082
+shader_parameter/wind_speed = 1.65
+shader_parameter/gust_strength = 0.75
+shader_parameter/anchor_min = 0.02
+shader_parameter/anchor_max = 0.55
+shader_parameter/dry_mix = 0.12
+shader_parameter/desat_white = null

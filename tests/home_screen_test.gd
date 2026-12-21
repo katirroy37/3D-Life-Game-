@@ -36,6 +36,10 @@ func run() -> void:
 	if FileAccess.file_exists(home.settings_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(home.settings_path))
 	root.add_child(home)
+	var wait_i := 0
+	while home.game == null and wait_i < 240:
+		await process_frame
+		wait_i += 1
 	await frames(25)
 
 	check(home.game != null, "HomeScreen loads VillageEnvironment")

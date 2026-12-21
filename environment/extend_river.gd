@@ -17,7 +17,7 @@ const GRASS_DIR:="res://environment/assets/grass/"
 const GRASS_FILES:={"lawn":"lawn_grass","meadow":"meadow_grass","dry":"dry_golden_grass","wildflower":"wildflower_grass","clover":"clover_patch","tall":"tall_wild_grass","reeds":"river_reeds","pampas":"pampas_grass","paddy":"paddy_grass","fern":"fern_grass"}
 const GRASS_CELL:=220.0
 const GRASS_FADE:={"lawn":430.0,"clover":430.0,"wildflower":620.0,"meadow":700.0,"dry":700.0,"paddy":700.0,"tall":800.0,"reeds":850.0,"pampas":850.0,"fern":680.0}
-# Planted paddy field inside the far-bank loop road (kept clear of oaks / random scatter).
+# Planted paddy field inside the far-bank loop road (kept clear of random scatter).
 const PADDY_X0:float=-72.0
 const PADDY_X1:float=-14.0
 const PADDY_Z0:float=-292.0
@@ -412,20 +412,6 @@ func build():
 				ids.append_array(PackedInt32Array([k,k+2,k+1]))
 	var grass_mat=mat("627d3f");grass_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	var grass=mesh_node("FarBankMeadowGrass",vs,ids,grass_mat);grass.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var oak:MeshInstance3D=scene.get_node("OakGrove/Oak_000_LOD1")
-	# [attempts, x0, x1, z0, z1, node name]: original band, full expanded far bank, new southern plain.
-	var oak_zones:Array=[[70,-240.0,245.0,-390.0,-225.0,"FarBankOak"],[300,MAP_X0+12.0,MAP_X1-12.0,MAP_Z0+12.0,-222.0,"FarBankOak"],[130,MAP_X0+12.0,MAP_X1-12.0,140.0,MAP_Z1-12.0,"SouthPlainOak"]]
-	for zone in oak_zones:
-		for i in int(zone[0]):
-			var x:=rng.randf_range(zone[1],zone[2]);var z:=rng.randf_range(zone[3],zone[4])
-			if absf(z-river_z(x))<30:continue
-			if Vector2(x-HOUSE_POS.x,z-HOUSE_POS.z).length()<16.0:continue
-			if in_field(x,z,2.0):continue
-			var clear:=true
-			for k in range(0,road_points.size(),4):
-				if Vector2(x-road_points[k].x,z-road_points[k].z).length()<11:clear=false;break
-			if not clear:continue
-			var tree:=MeshInstance3D.new();tree.name=zone[5];tree.mesh=oak.mesh;add(tree);tree.position=Vector3(x,terrain_mesh_y(x,z),z);tree.scale=Vector3.ONE*rng.randf_range(.7,1.1);tree.rotation.y=rng.randf()*TAU;tree.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var river_camera:=Camera3D.new();river_camera.name="RiverOverview";add(river_camera,scene);river_camera.position=Vector3(470,380,-640);river_camera.look_at(Vector3(-30,0,-165));river_camera.far=1900;river_camera.fov=67
 	var map_camera:=Camera3D.new();map_camera.name="WholeMap";add(map_camera,scene);map_camera.position=Vector3(500,900,560);map_camera.look_at(Vector3(0,0,-130));map_camera.far=2600;map_camera.fov=65
 	scene.get_node("Player/Eyes").far=1600

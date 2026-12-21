@@ -29,31 +29,38 @@ uniform vec3 ground_color : source_color = vec3(0.38, 0.44, 0.36);
 uniform vec3 ground_horizon_color : source_color = vec3(0.70, 0.80, 0.80);
 
 group_uniforms clouds;
+uniform sampler2D cloud_noise : repeat_enable, filter_linear;
 uniform float cloud_threshold : hint_range(0.35,0.85) = 0.625;
 uniform vec2 wind = vec2(0.0045, 0.0012);
 uniform float cloud_start : hint_range(0.05,0.5) = 0.15;
 
-float hash(vec2 p) {
-	vec3 v = fract(p.xyx*vec3(.1031,.1030,.0973));
-	v += dot(v,v.yzx+33.33);
-	return fract((v.x+v.y)*v.z);
-}
-
 float noise_at(vec2 p) {
-	vec2 i=floor(p), f=fract(p);
-	f=f*f*(3.-2.*f);
-	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-		mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return textureLod(cloud_noise, (i + f + 0.5) * (1.0 / 256.0), 0.0).r;
 }
 
 float cloud_density(vec2 p) {
-	mat2 turn=mat2(vec2(1.65,1.3),vec2(-1.3,1.65));
-	float field=0.;
-	float weight=.51;
-	for(int i=0;i<7;i++) {
-		field+=noise_at(p)*weight;
-		p=turn*p+vec2(14.3,3.7);
-		weight*=.5;
+	mat2 turn = mat2(vec2(1.65, 1.3), vec2(-1.3, 1.65));
+	float field = 0.0;
+	float weight = 0.51;
+	for (int i = 0; i < 5; i++) {
+		field += noise_at(p) * weight;
+		p = turn * p + vec2(14.3, 3.7);
+		weight *= 0.5;
+	}
+	return field;
+}
+
+float cloud_density_fast(vec2 p) {
+	mat2 turn = mat2(vec2(1.65, 1.3), vec2(-1.3, 1.65));
+	float field = 0.0;
+	float weight = 0.51;
+	for (int i = 0; i < 3; i++) {
+		field += noise_at(p) * weight;
+		p = turn * p + vec2(14.3, 3.7);
+		weight *= 0.5;
 	}
 	return field;
 }
@@ -106,7 +113,7 @@ void sky() {
 		float density = cloud_density(p);
 		float cover = smoothstep(cloud_threshold - .055, cloud_threshold + .115, density);
 		if (cover > .001) {
-			float facing = cloud_density(p + sun_dir.xz * .105);
+			float facing = cloud_density_fast(p + sun_dir.xz * .105);
 			float lit = clamp(.73 + 2.3 * (density - facing) - 1.15 * (density - cloud_threshold), 0., 1.);
 			vec3 tint = mix(vec3(.57,.65,.76), vec3(1.,.986,.96), lit);
 			tint += sun_color * .17 * pow(max(0., cos_a), 12.);

@@ -1,0 +1,132 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [5 0 R 7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F0 3 0 R /F1 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3982 >>
+stream
+.06 .16 .24 rg 0 739 595 103 re f
+0 .78 .66 rg 0 739 9 103 re f
+0.46 0.94 0.84 rg BT /F1 10 Tf 42 809 Td (TG-PLAN    /    MOBILE OPTIMIZATION STANDARD) Tj ET
+1 1 1 rg BT /F1 24 Tf 42 766 Td (01 / Optimize before expanding) Tj ET
+.90 .97 .95 rg 42 692 511 34 re f
+0 .40 .38 rg BT /F1 10.5 Tf 52 705 Td (Pehle phone par FPS naapna hai. Map aur naye features ka kaam baad mein hoga.) Tj ET
+0 .40 .38 rg BT /F1 14 Tf 42 664 Td (Scope and priority) Tj ET
+0 .40 .38 rg 43 646 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 644 Td (Apply these rules to every agent working anywhere under tg-plan. Read this file before edits.) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 628 Td (Work on optimization, profiling and fixes first. Defer map growth, new gameplay and decorative) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 612 Td (assets until the user resumes expansion.) Tj ET
+0 .40 .38 rg 43 590 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 588 Td (This file is the source of truth. Keep output/pdf/Mobile-Optimization-Standard.pdf in sync when) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 572 Td (rules change. These instructions guide agents. They do not enforce runtime limits.) Tj ET
+0 .40 .38 rg BT /F1 14 Tf 42 531 Td (Establish the Android baseline) Tj ET
+0 .40 .38 rg 43 513 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 511 Td (Check project.godot and the Android export preset before testing. Preserve GL Compatibility, Jolt,) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 495 Td (mobile MSAA off and the 1024 mobile directional shadow atlas unless explicitly testing one) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 479 Td (setting. Keep desktop and Web behavior intact.) Tj ET
+0 .40 .38 rg 43 457 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 455 Td (Use the same phone, build type, resolution, quality, FPS cap, route, camera positions and similar) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 439 Td (thermal conditions before and after. Record phone model, OS, build ID and settings. Do not use) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 423 Td (another project's FPS as this baseline.) Tj ET
+0 .40 .38 rg 43 401 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 399 Td (Warm up for 60 seconds. Run three 30-second samples per view at a fixed spot facing sky,) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 383 Td (ground, dense trees and hills. Repeat a fixed drive across sector boundaries. Use the sky as a) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 367 Td (control. Repeat a 10-minute drive for sustained performance before release.) Tj ET
+0 .40 .38 rg BT /F1 14 Tf 42 326 Td (Measure and decide) Tj ET
+0 .40 .38 rg 43 308 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 306 Td (Capture median FPS and p95 frame time per run. Also log CPU and GPU frame times, draw) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 290 Td (calls, visible triangles and peak memory where available. Mark missing counters unavailable.) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 274 Td (Investigate spikes and sustained memory growth.) Tj ET
+0 .40 .38 rg 43 252 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 250 Td (Default target on the test phone is 30 FPS or better with p95 frame time at most 33.4 ms in each) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 234 Td (gameplay run. Aim for 45-60 FPS when supported. These are project targets, not measured) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 218 Td (results or engine limits.) Tj ET
+0 .40 .38 rg 43 196 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 194 Td (Mark PASS only when every gameplay run meets both targets and functional checks pass. Mark) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 178 Td (FAIL for a missed target or broken behavior. Mark UNVERIFIED for missing required) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 162 Td (measurements. Report partial gains separately. Never claim a phone result from editor tests.) Tj ET
+0 .40 .38 rg 42 46 511 1 re f
+.06 .16 .24 rg BT /F1 9 Tf 42 27 Td (GODOT 4.8     /     ANDROID                                    SOURCE   tg-plan/AGENTS.md) Tj ET
+0 .40 .38 rg BT /F1 9 Tf 519 27 Td (01 / 02) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F0 3 0 R /F1 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 4163 >>
+stream
+.06 .16 .24 rg 0 739 595 103 re f
+0 .78 .66 rg 0 739 9 103 re f
+0.46 0.94 0.84 rg BT /F1 10 Tf 42 809 Td (TG-PLAN    /    MOBILE OPTIMIZATION STANDARD) Tj ET
+1 1 1 rg BT /F1 24 Tf 42 766 Td (02 / Keep every change measurable) Tj ET
+.90 .97 .95 rg 42 692 511 34 re f
+0 .40 .38 rg BT /F1 10.5 Tf 52 705 Td (Ek baar mein ek badlav karein. FPS ke saath graphics aur gameplay bhi check karein.) Tj ET
+0 .40 .38 rg BT /F1 14 Tf 42 664 Td (Environment and assets) Tj ET
+0 .40 .38 rg 43 646 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 644 Td (Inspect environment/world_sector_streamer.gd before changing visibility. Reuse sector activation) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 628 Td (and MultiMesh batches. Preserve the native helper and GDScript fallback. Verify walking, fast) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 612 Td (driving, teleporting and returning to unloaded sectors.) Tj ET
+0 .40 .38 rg 43 590 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 588 Td (Audit touched assets for duplicates, triangles per LOD, material slots, texture size, compression,) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 572 Td (mipmaps, shadows, collision and visibility range. Check dynamic loads and export references) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 556 Td (before removing anything. Preserve original source files.) Tj ET
+0 .40 .38 rg 43 534 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 532 Td (Start small props at 256-512 px and regular textures at 1024 px. Justify larger textures with a) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 516 Td (close-up and memory cost. Use simple colliders, lower-detail distant trees and hills, and spatially) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 500 Td (grouped grass. Check for popping, gaps and missing collisions.) Tj ET
+0 .40 .38 rg BT /F1 14 Tf 42 459 Td (Isolate the cost) Tj ET
+0 .40 .38 rg 43 441 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 439 Td (Change one variable per comparison. Test grass range or density first, then tree LOD, shadow) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 423 Td (distance, terrain shader cost and render scale separately. Restore each trial before the next.) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 407 Td (Keep only measured wins that preserve usable visuals.) Tj ET
+0 .40 .38 rg 43 385 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 383 Td (Check transparent foliage overlap, double-sided surfaces and expensive per-pixel noise. Avoid) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 367 Td (full-world scans, repeated resource loads and unnecessary per-frame work. Never hide roads,) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 351 Td (obstacles or gameplay objects just to raise FPS.) Tj ET
+0 .40 .38 rg BT /F1 14 Tf 42 310 Td (Verify and hand off) Tj ET
+0 .40 .38 rg 43 292 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 290 Td (Run affected Godot tests from the project root. For world changes use godot --headless --path .) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 274 Td (--script res://tests/world_logic_test.gd with the installed Godot executable. Run travel and vehicle) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 258 Td (tests when relevant. Check Android export and launch.) Tj ET
+0 .40 .38 rg 43 236 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 234 Td (Compare matching screenshots and verify controls, camera, vehicles, terrain, water and sector) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 218 Td (transitions. Revert your own regressions. Never overwrite unrelated user edits, edit .godot caches) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 202 Td (manually or discard assets based on filenames alone.) Tj ET
+0 .40 .38 rg 43 180 5 5 re f
+.06 .16 .24 rg BT /F0 11.3 Tf 58 178 Td (Report changed files, hypothesis, device and build, per-view before/after FPS and p95, memory,) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 162 Td (tests, visual tradeoffs, rollback steps and PASS / FAIL / UNVERIFIED. If a phone is unavailable,) Tj ET
+.06 .16 .24 rg BT /F0 11.3 Tf 58 146 Td (finish safe local checks and list pending phone tests.) Tj ET
+0 .40 .38 rg 42 46 511 1 re f
+.06 .16 .24 rg BT /F1 9 Tf 42 27 Td (GODOT 4.8     /     ANDROID                                    SOURCE   tg-plan/AGENTS.md) Tj ET
+0 .40 .38 rg BT /F1 9 Tf 519 27 Td (02 / 02) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000004435 00000 n 
+0000004571 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+8785
+%%EOF

@@ -54,8 +54,8 @@ func _map_rect() -> Rect2:
 	var pad := 16.0
 	var inner := Rect2(pad, pad, maxf(10.0, size.x - pad * 2.0), maxf(10.0, size.y - pad * 2.0))
 	var world_span := WORLD_MAX - WORLD_MIN
-	var scale := minf(inner.size.x / world_span.x, inner.size.y / world_span.y)
-	var drawn := world_span * scale
+	var map_scale := minf(inner.size.x / world_span.x, inner.size.y / world_span.y)
+	var drawn := world_span * map_scale
 	var origin := inner.position + (inner.size - drawn) * 0.5
 	return Rect2(origin, drawn)
 

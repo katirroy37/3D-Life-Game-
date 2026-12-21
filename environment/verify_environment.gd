@@ -32,7 +32,7 @@ func run() -> void:
 	for i in 20:await physics_frame
 	check(game.player.is_on_floor(),"Spawn stands on road")
 	check(game.get_node("NeighbourHomes").get_child_count()==3,"Three imported neighbouring houses")
-	check(game.get_node("OakGrove").get_child_count()>30,"Instanced oak grove and tree collisions")
+	check(game.get_node("OakGrove").get_child_count()>30,"Tree collision sectors")
 	await snap("Godot - arriving home")
 	game.toggle_overview()
 	for i in 5:await process_frame

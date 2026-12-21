@@ -21,18 +21,18 @@ func run() -> void:
 	root.add_child(game)
 	await frames(20)
 
-	# 1. All Oak_000_LOD1 trees & GradedLandscape cast shadows
-	var off_oaks := 0
+	var oak_batches := 0
+	for layer in ["TreeLayer", "TerrainDetails"]:
+		for node in game.get_node(layer).get_children():
+			if node is MultiMeshInstance3D and node.multimesh and node.multimesh.mesh:
+				if "village_oak" in node.multimesh.mesh.resource_path:
+					oak_batches += 1
+	check(oak_batches == 0, "Village and hillside batches contain no retired oaks")
 	var off_hills := 0
-	for g_name: String in ["OakGrove", "RiverAndBridge"]:
-		for c in game.get_node(g_name).get_children():
-			if c is MeshInstance3D and c.mesh:
-				var rp: String = c.mesh.resource_path
-				if rp.ends_with("Oak_000_LOD1_31.res") and c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-					off_oaks += 1
-				if rp.ends_with("GradedLandscape.res") and c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-					off_hills += 1
-	check(off_oaks == 0, "All distant & across-river oak trees cast shadows")
+	for c in game.get_node("RiverAndBridge").get_children():
+		if c is MeshInstance3D and c.mesh and c.mesh.resource_path.ends_with("GradedLandscape.res"):
+			if c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				off_hills += 1
 	check(off_hills == 0, "Outer hills & landscape cast shadows")
 
 	# 2. Walking into world boundary stops cleanly without teleporting back to Aangan Home

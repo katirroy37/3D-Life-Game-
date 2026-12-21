@@ -26,11 +26,18 @@ const ICONS := {
 	"menu": '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7H20M4 12H20M4 17H20" stroke="COLOR" stroke-width="2.2" stroke-linecap="round"/></svg>'
 }
 
+static var _icon_cache: Dictionary = {}
+
 static func make_icon(icon_name: String, hex_color := "#82f3ce", scale := 2.0) -> Texture2D:
+	var key := "%s|%s|%.2f" % [icon_name, hex_color, scale]
+	if _icon_cache.has(key):
+		return _icon_cache[key]
 	var svg: String = ICONS.get(icon_name, ICONS["home"]).replace("COLOR", hex_color)
 	var img := Image.new()
 	var err := img.load_svg_from_string(svg, scale)
 	if err != OK or img.is_empty():
 		img = Image.create(24, 24, false, Image.FORMAT_RGBA8)
 		img.fill(Color(hex_color))
-	return ImageTexture.create_from_image(img)
+	var tex := ImageTexture.create_from_image(img)
+	_icon_cache[key] = tex
+	return tex

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/terrain/soil_far.gdshader" id="1_3kwax"]
+[ext_resource type="Texture2D" path="res://environment/assets/p1/terrain_detail_tex.res" id="2_sn3gl"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3kwax")
+shader_parameter/detail = ExtResource("2_sn3gl")

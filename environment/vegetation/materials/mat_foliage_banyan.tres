@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/vegetation/shaders/foliage_wind.gdshader" id="1_j8acd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_j8acd")
+shader_parameter/sway_amp = 0.075
+shader_parameter/flutter_amp = 0.024
+shader_parameter/sway_speed = 1.2
+shader_parameter/hue_shift_amt = 0.1
+shader_parameter/roughness_val = null
+shader_parameter/warm_tint = null
+shader_parameter/cool_tint = null

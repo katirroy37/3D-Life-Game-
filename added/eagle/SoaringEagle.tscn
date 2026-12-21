@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://added/eagle/eagle_flight.gd" id="1_eagle"]
+
+[node name="SoaringEagle" type="Node3D"]
+script = ExtResource("1_eagle")

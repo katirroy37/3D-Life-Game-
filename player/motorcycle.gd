@@ -71,7 +71,7 @@ func _init(player: CharacterBody3D, apache: Node3D):
 		frame.set_surface_override_material(lamp,tail_light)
 
 func start(yaw: float):
-	engine.volume_db = -28
+	engine.volume_db = -12.0
 	engine.pitch_scale = .49
 	engine.play()
 	gear = 0
@@ -92,23 +92,26 @@ func start(yaw: float):
 	bike.reset_physics_interpolation()
 
 func _setup_horn_and_lights() -> void:
-	# Procedural dual-tone Apache horn audio (no external WAV asset required)
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = 22050
-	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	var samples := 2205
-	wav.loop_end = samples
-	var buf := PackedByteArray()
-	buf.resize(samples * 2)
-	for i in samples:
-		var t := float(i) / 22050.0
-		var s := sin(TAU * 420.0 * t) * 0.55 + sin(TAU * 525.0 * t) * 0.45
-		s = clampf(s * 1.4, -0.95, 0.95)
-		buf.encode_s16(i * 2, int(s * 16000.0))
-	wav.data = buf
+	# Pre-baked dual-tone Apache horn audio (falls back to procedural synth if missing)
+	var horn_path := "res://environment/assets/p2/apache_horn.res"
+	var wav: AudioStreamWAV = load(horn_path) as AudioStreamWAV if ResourceLoader.exists(horn_path) else null
+	if wav == null:
+		wav = AudioStreamWAV.new()
+		wav.format = AudioStreamWAV.FORMAT_16_BITS
+		wav.mix_rate = 22050
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		var samples := 2205
+		wav.loop_end = samples
+		var buf := PackedByteArray()
+		buf.resize(samples * 2)
+		for i in samples:
+			var t := float(i) / 22050.0
+			var s := sin(TAU * 420.0 * t) * 0.55 + sin(TAU * 525.0 * t) * 0.45
+			s = clampf(s * 1.4, -0.95, 0.95)
+			buf.encode_s16(i * 2, int(s * 16000.0))
+		wav.data = buf
 	horn.stream = wav
-	horn.volume_db = -8.0
+	horn.volume_db = -1.0
 	horn.name = "Horn"
 	bike.add_child(horn)
 
@@ -131,6 +134,8 @@ func _make_blinker(pos: Vector3) -> MeshInstance3D:
 	var sp := SphereMesh.new()
 	sp.radius = 0.038
 	sp.height = 0.076
+	sp.radial_segments = 8
+	sp.rings = 4
 	m.mesh = sp
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("ffae19")
@@ -209,7 +214,7 @@ func update(axis: Vector2,fast: bool,held: bool,dt: float):
 	var drag := 1.4+.008*speed*speed
 	var acceleration := 16.5 if stopping else (drag if absf(throttle)<.05 else drive_force)
 	if grounded:
-		speed = move_toward(speed,0 if stopping else throttle*vmax,dt*acceleration)
+		speed = move_toward(speed,0.0 if stopping else throttle*vmax,dt*acceleration)
 		if is_zero_approx(speed): braking = false
 	if indicator != 0:
 		blink_on = fmod(Time.get_ticks_msec() * 0.001, 0.7) < 0.35
@@ -266,11 +271,11 @@ func engine_feedback(dt: float,throttle: float,stopping: bool):
 	var v := maxf(0,speed)
 	if gear < UP.size() and v > UP[gear]: gear += 1
 	if gear > 0 and v < UP[gear-1] - 1.9: gear -= 1
-	var load := throttle if throttle > 0 and not stopping and not blocked else 0.0
-	var target_rpm := clampf(maxf(1450.0+load*650.0, v*float(RATIOS[gear])+820.0+load*480.0), 1450.0, 9000.0)
+	var engine_load := throttle if throttle > 0 and not stopping and not blocked else 0.0
+	var target_rpm := clampf(maxf(1450.0+engine_load*650.0, v*float(RATIOS[gear])+820.0+engine_load*480.0), 1450.0, 9000.0)
 	rpm = lerpf(rpm, target_rpm, 1.0 - exp(-10.0 * dt))
 	engine.pitch_scale = lerpf(engine.pitch_scale,rpm/3000.0,1-exp(-7*dt))
-	engine.volume_db = lerpf(engine.volume_db,-26+load*9+v*.16,1-exp(-8*dt))
+	engine.volume_db = lerpf(engine.volume_db,-12.0+engine_load*7.5+v*.16,1-exp(-8*dt))
 	if tail_light: tail_light.emission_energy_multiplier = 3.0 if stopping else (.65 if beam_level > 0 else .22)
 
 # Sweep above kerb height so a wall stops the tyre, not the rider's centre.
@@ -279,8 +284,8 @@ func avoid_wall(velocity: Vector3, dt: float) -> Vector3:
 	var dir := velocity.normalized()
 	var sweep := dir*(.68+velocity.length()*dt)
 	sweep.y = -tan(pitch)*signf(speed)*sweep.length()
-	var start := body.global_transform.translated(Vector3.UP*.22)
-	if not body.test_move(start,sweep,probe): return velocity
+	var probe_start := body.global_transform.translated(Vector3.UP*.22)
+	if not body.test_move(probe_start,sweep,probe): return velocity
 	var n := probe.get_normal()
 	if absf(n.y)>.6: return velocity
 	n.y = 0

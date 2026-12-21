@@ -3,6 +3,8 @@ extends Node3D
 ## plus procedural idle and sit poses so the character rig never drifts off CharacterBody3D.
 const LIB_RES := preload("res://characters/boy_animations.res")
 
+static var _cached_foot_lib: AnimationLibrary = null
+
 @onready var anim: AnimationPlayer = $AnimationPlayer
 @onready var skeleton: Skeleton3D = $Boy_Rig/Skeleton3D
 var state := "idle"
@@ -14,16 +16,19 @@ var jump_clip := "foot/jump"
 func _ready() -> void:
 	rotation.y = PI
 	skeleton.reset_bone_poses()
-	var clips: AnimationLibrary = LIB_RES.duplicate() as AnimationLibrary
-	clips.add_animation("idle", make_idle_pose())
-	clips.add_animation("sit", make_sit_pose())
 	cache_rig()
 	align_clothing()
-	clips.remove_animation("walk")
-	clips.add_animation("walk",make_walk_cycle())
-	clips.add_animation("swim",swim_clip())
+	_merge_skinned_parts()
+	if _cached_foot_lib == null:
+		var clips: AnimationLibrary = LIB_RES.duplicate() as AnimationLibrary
+		clips.add_animation("idle", make_idle_pose())
+		clips.add_animation("sit", make_sit_pose())
+		clips.remove_animation("walk")
+		clips.add_animation("walk", make_walk_cycle())
+		clips.add_animation("swim", swim_clip())
+		_cached_foot_lib = clips
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
-	anim.add_animation_library("foot", clips)
+	anim.add_animation_library("foot", _cached_foot_lib)
 	anim.play("foot/idle")
 	anim.advance(0.0)
 
@@ -105,9 +110,9 @@ func toggle_sit() -> void:
 	emote = ""
 	sitting = not sitting
 
-func play_emote(name: String) -> void:
+func play_emote(emote_name: String) -> void:
 	sitting = false
-	emote = "" if emote == name else name
+	emote = "" if emote == emote_name else emote_name
 
 func clear_actions() -> void:
 	sitting = false
@@ -375,6 +380,187 @@ func align_clothing():
 			corrected.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 			corrected.surface_set_material(surface,part.mesh.surface_get_material(surface))
 		part.mesh = corrected
+
+func _merge_skinned_parts() -> void:
+	# Merge 14 static skinned clothing/body MeshInstances into parts_to_merge[0] (~4 surfaces)
+	# and merge each hand's 3 same-texture surfaces into 1 surface (preserves bike grip swap!).
+	# Reusing the existing bound MeshInstance3D + explicit skeleton=NodePath("..") guarantees
+	# 100% live skeletal animation (walk, run, jump, sit, swim, emotes, bike/car/tractor)!
+	var parts_to_merge: Array[MeshInstance3D] = []
+	var hand_parts: Array[MeshInstance3D] = []
+	for ch in skeleton.get_children():
+		if not (ch is MeshInstance3D) or ch.mesh == null or ch.skin == null:
+			continue
+		if ch.name == "_ShadowProxy":
+			continue
+		if hands.has(ch):
+			hand_parts.append(ch as MeshInstance3D)
+		else:
+			parts_to_merge.append(ch as MeshInstance3D)
+
+	for hp: MeshInstance3D in hand_parts:
+		if hp.mesh.get_surface_count() > 1:
+			var merged_h := _merge_mesh_list([hp], hp.skin, false)
+			if merged_h and merged_h.get_surface_count() > 0:
+				hp.mesh = merged_h
+				hands[hp] = merged_h
+
+	if parts_to_merge.size() <= 1:
+		return
+
+	# Reuse the first part's exact 22-bone named Skin as base, adding any extra named binds if needed
+	var host: MeshInstance3D = parts_to_merge[0]
+	var unified_skin: Skin = host.skin.duplicate() as Skin
+	var name_to_bind := {}
+	for bi in unified_skin.get_bind_count():
+		name_to_bind[unified_skin.get_bind_name(bi)] = bi
+	for part: MeshInstance3D in parts_to_merge:
+		var sk: Skin = part.skin
+		for bi in sk.get_bind_count():
+			var bn: String = sk.get_bind_name(bi)
+			if not name_to_bind.has(bn):
+				var new_idx := unified_skin.get_bind_count()
+				unified_skin.add_named_bind(bn, sk.get_bind_pose(bi))
+				name_to_bind[bn] = new_idx
+
+	var merged_body := _merge_mesh_list(parts_to_merge, unified_skin, true, name_to_bind)
+	if merged_body == null or merged_body.get_surface_count() == 0:
+		return
+
+	host.mesh = merged_body
+	host.skin = unified_skin
+	host.skeleton = NodePath("..")
+	for i in range(1, parts_to_merge.size()):
+		var part: MeshInstance3D = parts_to_merge[i]
+		skeleton.remove_child(part)
+		part.queue_free()
+
+func _merge_mesh_list(parts: Array[MeshInstance3D], target_skin: Skin, remap_skin: bool, name_to_bind: Dictionary = {}) -> ArrayMesh:
+	var buckets := {}
+	var order: Array[String] = []
+	for part: MeshInstance3D in parts:
+		var xform: Transform3D = part.transform if remap_skin else Transform3D.IDENTITY
+		var n_basis: Basis = xform.basis.inverse().transposed()
+		var p_skin: Skin = part.skin
+		var local_remap: PackedInt32Array = PackedInt32Array()
+		if remap_skin and p_skin:
+			local_remap.resize(p_skin.get_bind_count())
+			for bi in p_skin.get_bind_count():
+				local_remap[bi] = int(name_to_bind.get(p_skin.get_bind_name(bi), 0))
+
+		for s in part.mesh.get_surface_count():
+			var raw_mat: Material = part.get_active_material(s)
+			var key := "SOLID"
+			var is_solid := true
+			var mat_col := Color.WHITE
+			var out_mat: Material = raw_mat
+			if raw_mat is BaseMaterial3D:
+				var bm := raw_mat as BaseMaterial3D
+				if bm.albedo_texture != null:
+					key = "TEX|" + bm.albedo_texture.resource_path
+					is_solid = false
+					out_mat = bm
+				else:
+					mat_col = bm.albedo_color
+			elif raw_mat != null:
+				key = "MAT|" + str(raw_mat.get_instance_id())
+				is_solid = false
+
+			if not buckets.has(key):
+				var bucket_mat: Material = out_mat
+				if is_solid:
+					var sm := StandardMaterial3D.new()
+					sm.vertex_color_use_as_albedo = true
+					sm.roughness = 0.85
+					sm.metallic = 0.05
+					bucket_mat = sm
+				buckets[key] = {
+					"mat": bucket_mat,
+					"verts": PackedVector3Array(),
+					"norms": PackedVector3Array(),
+					"uvs": PackedVector2Array(),
+					"cols": PackedColorArray(),
+					"bones": PackedInt32Array(),
+					"weights": PackedFloat32Array(),
+					"indices": PackedInt32Array(),
+					"use_uv": not is_solid,
+					"use_col": is_solid,
+				}
+				order.append(key)
+
+			var b: Dictionary = buckets[key]
+			var arr := part.mesh.surface_get_arrays(s)
+			var src_v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var src_n = arr[Mesh.ARRAY_NORMAL]
+			var src_uv = arr[Mesh.ARRAY_TEX_UV]
+			var src_c = arr[Mesh.ARRAY_COLOR]
+			var src_b: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+			var src_w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+			var src_i = arr[Mesh.ARRAY_INDEX]
+			var vcount := src_v.size()
+			var base_v: int = (b["verts"] as PackedVector3Array).size()
+			var bones_per_v: int = src_b.size() / maxi(1, vcount)
+
+			var dst_v: PackedVector3Array = b["verts"]
+			var dst_n: PackedVector3Array = b["norms"]
+			var dst_uv: PackedVector2Array = b["uvs"]
+			var dst_c: PackedColorArray = b["cols"]
+			var dst_b: PackedInt32Array = b["bones"]
+			var dst_w: PackedFloat32Array = b["weights"]
+			var dst_i: PackedInt32Array = b["indices"]
+
+			for i in vcount:
+				dst_v.append(xform * src_v[i])
+				dst_n.append((n_basis * src_n[i]).normalized() if src_n != null else Vector3.UP)
+				if b["use_uv"]:
+					dst_uv.append(src_uv[i] if src_uv != null else Vector2.ZERO)
+				if b["use_col"]:
+					dst_c.append(src_c[i] * mat_col if src_c != null else mat_col)
+				var w_sum := 0.0
+				var tmp_b := [0, 0, 0, 0]
+				var tmp_w := [0.0, 0.0, 0.0, 0.0]
+				for k in 4:
+					if k < bones_per_v:
+						var bid := src_b[i * bones_per_v + k]
+						if remap_skin and bid >= 0 and bid < local_remap.size():
+							bid = local_remap[bid]
+						tmp_b[k] = bid
+						tmp_w[k] = src_w[i * bones_per_v + k]
+						w_sum += tmp_w[k]
+				if w_sum > 0.0001:
+					for k in 4:
+						dst_b.append(tmp_b[k])
+						dst_w.append(tmp_w[k] / w_sum)
+				else:
+					dst_b.append(tmp_b[0]); dst_w.append(1.0)
+					for k in range(1, 4):
+						dst_b.append(0); dst_w.append(0.0)
+
+			if src_i != null and src_i.size() > 0:
+				for idx_v in src_i:
+					dst_i.append(base_v + idx_v)
+			else:
+				for i in vcount:
+					dst_i.append(base_v + i)
+
+	var out := ArrayMesh.new()
+	for key: String in order:
+		var b: Dictionary = buckets[key]
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = b["verts"]
+		arr[Mesh.ARRAY_NORMAL] = b["norms"]
+		if b["use_uv"]:
+			arr[Mesh.ARRAY_TEX_UV] = b["uvs"]
+		if b["use_col"]:
+			arr[Mesh.ARRAY_COLOR] = b["cols"]
+		arr[Mesh.ARRAY_BONES] = b["bones"]
+		arr[Mesh.ARRAY_WEIGHTS] = b["weights"]
+		arr[Mesh.ARRAY_INDEX] = b["indices"]
+		var si := out.get_surface_count()
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.surface_set_material(si, b["mat"])
+	return out
 
 func leave_bike():
 	for part in hands: part.mesh = hands[part]

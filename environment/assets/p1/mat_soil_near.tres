@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/terrain/soil.gdshader" id="1_ti1xq"]
+[ext_resource type="Texture2D" path="res://environment/assets/p1/terrain_detail_tex.res" id="2_b5ce8"]
+[ext_resource type="Texture2D" path="res://environment/assets/p1/terrain_paths_tex.res" id="3_r35qa"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ti1xq")
+shader_parameter/detail = ExtResource("2_b5ce8")
+shader_parameter/paths = ExtResource("3_r35qa")

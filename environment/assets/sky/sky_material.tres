@@ -1,6 +1,7 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" uid="uid://dn5koenkaklp1" path="res://environment/assets/sky/sky.gdshader" id="1_sky"]
+[ext_resource type="Shader" path="res://environment/assets/sky/sky.gdshader" id="1_sky"]
+[ext_resource type="Texture2D" path="res://environment/assets/sky/cloud_noise_256.res" id="2_66x5u"]
 
 [resource]
 resource_name = "VillageSkyMaterial"
@@ -22,4 +23,7 @@ shader_parameter/horizon_glow_energy = 0.19
 shader_parameter/glow_azimuth_power = 2.5
 shader_parameter/ground_color = Color(0.38, 0.44, 0.36, 1)
 shader_parameter/ground_horizon_color = Color(0.7, 0.8, 0.8, 1)
-
+shader_parameter/cloud_noise = ExtResource("2_66x5u")
+shader_parameter/cloud_threshold = null
+shader_parameter/wind = null
+shader_parameter/cloud_start = null

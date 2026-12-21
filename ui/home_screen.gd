@@ -1,22 +1,22 @@
 extends Node3D
 ## Horizontal icon-dock Home & Pause Screen hosting the live 3D Bihar Village world.
 
-const VILLAGE_SCENE := preload("res://environment/VillageEnvironment.tscn")
+const VILLAGE_SCENE_PATH := "res://environment/VillageEnvironment.tscn"
 const UIIcons := preload("res://ui/ui_icons.gd")
 const VillageMapView := preload("res://ui/village_map_view.gd")
 
 const SPAWNS := {
 	"aangan": {"title": "Aangan Home", "desc": "Courtyard, stairs & parked bike", "pos": Vector3(1.0, 0.15, 16.0)},
 	"east_bridge": {"title": "East Bridge", "desc": "62m concrete river bridge", "pos": Vector3(140.0, 3.5, -159.3)},
-	"pond": {"title": "Village Pond", "desc": "Shaded oak grove & pond banks", "pos": Vector3(43.0, 0.35, -15.9)},
+	"pond": {"title": "Village Pond", "desc": "Shaded grove & pond banks", "pos": Vector3(43.0, 0.35, -15.9)},
 	"riverside": {"title": "Riverside House", "desc": "Red-roofed far-bank cottage", "pos": Vector3(24.9, 0.90, -332.4)},
 	"west_bridge": {"title": "West Bridge", "desc": "West bridge crossing", "pos": Vector3(-230.0, 3.5, -165.0)},
 }
 
 const PRESETS := {
-	"Low-End Mobile": {"shadow": 70.0, "msaa": false},
-	"Balanced": {"shadow": 95.0, "msaa": false},
-	"High": {"shadow": 140.0, "msaa": true},
+	"Low-End Mobile": {"shadow": 70.0, "msaa": false, "scale_mobile": 0.56, "scale_desktop": 0.85, "splits": 0, "atlas_mobile": 512, "atlas_desktop": 1024, "soft": 0},
+	"Balanced": {"shadow": 95.0, "msaa": false, "scale_mobile": 0.68, "scale_desktop": 1.00, "splits_mobile": 0, "splits_desktop": 1, "atlas_mobile": 1024, "atlas_desktop": 2048, "soft": 1, "soft_mobile": 0},
+	"High": {"shadow": 140.0, "msaa": true, "scale_mobile": 0.85, "scale_desktop": 1.00, "splits": 1, "atlas_mobile": 1536, "atlas_desktop": 2048, "soft": 2},
 }
 
 const THEMES := {
@@ -51,6 +51,14 @@ var ui_layer := CanvasLayer.new()
 var root_ui := Control.new()
 var top_scrim := ColorRect.new()
 var bottom_scrim := ColorRect.new()
+var _loading_backdrop := ColorRect.new()
+var _world_loading := false
+var _auto_play_on_launch := false
+var _load_progress := []
+var _box_cache: Dictionary = {}
+var _last_icon_sig := ""
+var _warmup_holder: Node3D = null
+var _warmup_frames := 0
 
 var selected_spawn_id := "aangan"
 var pending_spawn_teleport := true
@@ -61,8 +69,14 @@ var theme_id := "morning"
 var quality_preset := "Low-End Mobile"
 var shadow_distance := 70.0
 var msaa_enabled := false
+var target_fps := 0
+var show_fps := false
+var bike_hud_scale := 1.20
+var bike_hud_opacity := 0.92
+var bike_steer_mode := "buttons"
+var bike_switchgear := true
 var sensitivity := 1.0
-var master_volume := 0.8
+var master_volume := 1.0
 var muted := false
 var settings_path := "user://settings.cfg"
 
@@ -86,13 +100,21 @@ var map_view: Control
 var map_info_lbl: Label
 var aerial_btn: Button
 var preset_btns := {}
+var fps_btns := {}
 var tab_btns := {}
 var tab_bodies := {}
 var shadow_val_lbl: Label
 var msaa_check: CheckButton
+var show_fps_check: CheckButton
 var sens_slider: HSlider
 var sens_val_lbl: Label
 var touch_check: CheckButton
+var bike_scale_slider: HSlider
+var bike_scale_val_lbl: Label
+var bike_op_slider: HSlider
+var bike_op_val_lbl: Label
+var bike_mode_btns := {}
+var bike_sw_check: CheckButton
 var vol_slider: HSlider
 var vol_val_lbl: Label
 var header_badge: PanelContainer
@@ -104,19 +126,54 @@ var top_loc_icon: TextureRect
 func _ready() -> void:
 	if OS.has_feature("android"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_auto_play_on_launch = true
 	_load_settings()
-	_setup_world()
 	_build_ui()
-	_apply_all_settings()
 	_apply_theme()
-	_refresh_dock_and_header()
+	if _auto_play_on_launch:
+		# Clean instant launch on mobile: skip Home UI & Loading % text, drop straight into play!
+		for ch in root_ui.get_children():
+			if ch != _loading_backdrop:
+				ch.visible = false
+	_start_async_world_load()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and OS.has_feature("android"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
-func _setup_world() -> void:
-	game = VILLAGE_SCENE.instantiate()
+func _start_async_world_load() -> void:
+	# Direct synchronous load avoids threaded loader stalls & removes the slow Loading % screen completely!
+	var ps := load(VILLAGE_SCENE_PATH) as PackedScene
+	_mount_world_scene(ps)
+
+func _poll_async_world() -> void:
+	if not _world_loading:
+		return
+	var st := ResourceLoader.load_threaded_get_status(VILLAGE_SCENE_PATH, _load_progress)
+	if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	elif st == ResourceLoader.THREAD_LOAD_LOADED:
+		_world_loading = false
+		var ps := ResourceLoader.load_threaded_get(VILLAGE_SCENE_PATH) as PackedScene
+		_mount_world_scene(ps)
+	else:
+		_world_loading = false
+		_mount_world_scene(load(VILLAGE_SCENE_PATH) as PackedScene)
+
+func _ensure_world_ready() -> void:
+	if game == null and _world_loading:
+		_world_loading = false
+		var ps := ResourceLoader.load_threaded_get(VILLAGE_SCENE_PATH) as PackedScene
+		if ps == null:
+			ps = load(VILLAGE_SCENE_PATH) as PackedScene
+		_mount_world_scene(ps)
+	elif game == null:
+		_mount_world_scene(load(VILLAGE_SCENE_PATH) as PackedScene)
+
+func _mount_world_scene(ps: PackedScene) -> void:
+	if ps == null or game != null:
+		return
+	game = ps.instantiate()
 	game.start_in_menu = true
 	add_child(game)
 	move_child(game, 0)
@@ -127,8 +184,56 @@ func _setup_world() -> void:
 		showcase_cam = game.get_node_or_null("Overview") as Camera3D
 	if showcase_cam != null:
 		showcase_base = showcase_cam.transform
+	_apply_all_settings()
+	_loading_backdrop.visible = false
+	for ch in root_ui.get_children():
+		if ch != _loading_backdrop:
+			ch.visible = true
+	_refresh_dock_and_header()
+	if _auto_play_on_launch:
+		_auto_play_on_launch = false
+		start_or_resume_game()
+		return
+	if DisplayServer.get_name() != "headless" and showcase_cam != null:
+		_warmup_world_shaders()
+
+func _warmup_world_shaders() -> void:
+	if _warmup_holder != null:
+		return
+	var mat_paths := [
+		"res://environment/assets/p1/mat_soil_near.tres",
+		"res://environment/assets/p1/mat_soil_far.tres",
+		"res://environment/assets/p1/mat_grass_low.tres",
+		"res://environment/assets/p1/trees/mat_tree_mango_a.tres",
+		"res://environment/vegetation/materials/mat_field_bund.tres",
+		"res://environment/vegetation/materials/mat_irrigation_water.tres",
+	]
+	_warmup_holder = Node3D.new()
+	_warmup_holder.name = "ShaderWarmup"
+	showcase_cam.add_child(_warmup_holder)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.0005, 0.0005)
+	for i in mat_paths.size():
+		if not ResourceLoader.exists(mat_paths[i]):
+			continue
+		var m := load(mat_paths[i]) as Material
+		if m == null:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = quad
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3((float(i) - 2.5) * 0.0006, 0.0, -0.35)
+		_warmup_holder.add_child(mi)
+	_warmup_frames = 2
 
 func _process(delta: float) -> void:
+	_poll_async_world()
+	if _warmup_holder != null:
+		_warmup_frames -= 1
+		if _warmup_frames <= 0:
+			_warmup_holder.queue_free()
+			_warmup_holder = null
 	if game == null or not game.menu_open:
 		return
 	if showcase_cam != null and not aerial_preview and showcase_cam.current:
@@ -154,6 +259,9 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Style helpers ---
 
 func _box(color: Color, radius := 14, border_col := Color(1, 1, 1, 0.16), border_w := 1, pad_x := 12, pad_y := 8) -> StyleBoxFlat:
+	var key := "%s|%d|%s|%d|%d|%d" % [color.to_html(), radius, border_col.to_html(), border_w, pad_x, pad_y]
+	if _box_cache.has(key):
+		return _box_cache[key]
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
 	s.border_color = border_col
@@ -163,6 +271,7 @@ func _box(color: Color, radius := 14, border_col := Color(1, 1, 1, 0.16), border
 	s.content_margin_right = pad_x
 	s.content_margin_top = pad_y
 	s.content_margin_bottom = pad_y
+	_box_cache[key] = s
 	return s
 
 func _style_button(btn: Button, bg: Color, hover_bg: Color, fg: Color, radius := 12, border_col := Color(1, 1, 1, 0.14), pad_x := 12, pad_y := 8) -> void:
@@ -186,6 +295,14 @@ func _build_ui() -> void:
 	root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_ui.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui_layer.add_child(root_ui)
+
+	# Instant backdrop shown while VillageEnvironment streams on worker thread
+	_loading_backdrop.name = "LoadingBackdrop"
+	_loading_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loading_backdrop.color = Color("13232e")
+	_loading_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_backdrop.visible = (game == null)
+	root_ui.add_child(_loading_backdrop)
 
 	# Subtle top & bottom gradient scrims (center stays crystal clear)
 	top_scrim.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -298,7 +415,7 @@ func _build_top_bar() -> HBoxContainer:
 	title_row.add_child(bihar_badge)
 
 	var sub := Label.new()
-	sub.text = "Open-World Life Simulator • v1.3.1"
+	sub.text = "Open-World Life Simulator • v1.4.0"
 	sub.add_theme_font_size_override("font_size", 12)
 	sub.add_theme_color_override("font_color", Color(0.92, 0.96, 0.98, 0.85))
 	title_col.add_child(sub)
@@ -525,21 +642,38 @@ func _build_settings_drawer() -> PanelContainer:
 	g_lv.add_child(ql)
 	var pr := HBoxContainer.new()
 	pr.add_theme_constant_override("separation", 6)
-	for name in ["Low-End Mobile", "Balanced", "High"]:
+	for preset_name in ["Low-End Mobile", "Balanced", "High"]:
 		var pb := Button.new()
-		pb.name = "Preset_" + name.replace(" ", "_")
-		pb.text = name
+		pb.name = "Preset_" + preset_name.replace(" ", "_")
+		pb.text = preset_name
 		pb.add_theme_font_size_override("font_size", 12)
-		pb.pressed.connect(func(): set_quality_preset(name))
-		preset_btns[name] = pb
+		pb.pressed.connect(func(): set_quality_preset(preset_name))
+		preset_btns[preset_name] = pb
 		pr.add_child(pb)
 	g_lv.add_child(pr)
+
+	var fl := Label.new()
+	fl.text = "FPS Target"
+	fl.add_theme_font_size_override("font_size", 13)
+	g_lv.add_child(fl)
+	var fr := HBoxContainer.new()
+	fr.add_theme_constant_override("separation", 6)
+	for pair in [[30, "30 FPS"], [60, "60 FPS"], [0, "Max"]]:
+		var fval: int = int(pair[0])
+		var fb := Button.new()
+		fb.name = "Fps_" + str(fval)
+		fb.text = pair[1]
+		fb.add_theme_font_size_override("font_size", 12)
+		fb.pressed.connect(func(): set_target_fps(fval))
+		fps_btns[fval] = fb
+		fr.add_child(fb)
+	g_lv.add_child(fr)
 	g_left.add_child(g_lv)
 	gfx.add_child(g_left)
 
 	var g_right := PanelContainer.new()
 	var g_rv := VBoxContainer.new()
-	g_rv.add_theme_constant_override("separation", 8)
+	g_rv.add_theme_constant_override("separation", 6)
 	var sh_row := HBoxContainer.new()
 	var sh_t := Label.new()
 	sh_t.text = "Shadow Distance"
@@ -561,18 +695,32 @@ func _build_settings_drawer() -> PanelContainer:
 		_save_settings()
 		_refresh_settings_ui())
 	g_rv.add_child(msaa_check)
+	show_fps_check = CheckButton.new()
+	show_fps_check.name = "ShowFpsToggle"
+	show_fps_check.text = "Show Live FPS"
+	show_fps_check.add_theme_font_size_override("font_size", 13)
+	show_fps_check.button_pressed = show_fps
+	show_fps_check.toggled.connect(func(on: bool):
+		show_fps = on
+		_apply_all_settings()
+		_save_settings())
+	g_rv.add_child(show_fps_check)
 	g_right.add_child(g_rv)
 	gfx.add_child(g_right)
 	gfx.set_meta("cards", [g_left, g_right])
 	tab_bodies["gfx"] = gfx
 	v.add_child(gfx)
 
-	# Controls Tab
+	# Controls Tab (Camera + Touch + Bike Icons Customization)
 	var ctrl := GridContainer.new()
 	ctrl.columns = 2
 	ctrl.add_theme_constant_override("h_separation", 12)
+	ctrl.add_theme_constant_override("v_separation", 10)
 	ctrl.visible = false
-	var c_left := PanelContainer.new()
+
+	var c_cam := PanelContainer.new()
+	var c_cam_v := VBoxContainer.new()
+	c_cam_v.add_theme_constant_override("separation", 6)
 	var c_lh := HBoxContainer.new()
 	c_lh.add_theme_constant_override("separation", 8)
 	var sl_lbl := Label.new()
@@ -595,10 +743,7 @@ func _build_settings_drawer() -> PanelContainer:
 	c_lh.add_child(sl_lbl)
 	c_lh.add_child(sens_slider)
 	c_lh.add_child(sens_val_lbl)
-	c_left.add_child(c_lh)
-	ctrl.add_child(c_left)
-
-	var c_right := PanelContainer.new()
+	c_cam_v.add_child(c_lh)
 	touch_check = CheckButton.new()
 	touch_check.name = "TouchHudToggle"
 	touch_check.text = "Mobile Touch HUD"
@@ -607,9 +752,118 @@ func _build_settings_drawer() -> PanelContainer:
 	touch_check.toggled.connect(func(on: bool):
 		if game and game.controls:
 			game.controls.set_touch_preview(on))
-	c_right.add_child(touch_check)
-	ctrl.add_child(c_right)
-	ctrl.set_meta("cards", [c_left, c_right])
+	c_cam_v.add_child(touch_check)
+	c_cam.add_child(c_cam_v)
+	ctrl.add_child(c_cam)
+
+	var c_bike_sz := PanelContainer.new()
+	var c_sz_v := VBoxContainer.new()
+	c_sz_v.add_theme_constant_override("separation", 6)
+	var bs_h := HBoxContainer.new()
+	bs_h.add_theme_constant_override("separation", 8)
+	var bs_lbl := Label.new()
+	bs_lbl.text = "Bike UI Size"
+	bs_lbl.add_theme_font_size_override("font_size", 13)
+	bike_scale_slider = HSlider.new()
+	bike_scale_slider.name = "BikeSizeSlider"
+	bike_scale_slider.min_value = 0.85
+	bike_scale_slider.max_value = 1.45
+	bike_scale_slider.step = 0.05
+	bike_scale_slider.value = bike_hud_scale
+	bike_scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bike_scale_val_lbl = Label.new()
+	bike_scale_val_lbl.text = "%d%%" % roundi(bike_hud_scale * 100.0)
+	bike_scale_val_lbl.add_theme_font_size_override("font_size", 13)
+	bike_scale_slider.value_changed.connect(func(val: float):
+		bike_hud_scale = val
+		bike_scale_val_lbl.text = "%d%%" % roundi(val * 100.0)
+		_apply_all_settings()
+		_save_settings())
+	bs_h.add_child(bs_lbl)
+	bs_h.add_child(bike_scale_slider)
+	bs_h.add_child(bike_scale_val_lbl)
+	c_sz_v.add_child(bs_h)
+
+	var bo_h := HBoxContainer.new()
+	bo_h.add_theme_constant_override("separation", 8)
+	var bo_lbl := Label.new()
+	bo_lbl.text = "Icon Opacity"
+	bo_lbl.add_theme_font_size_override("font_size", 13)
+	bike_op_slider = HSlider.new()
+	bike_op_slider.name = "BikeOpacitySlider"
+	bike_op_slider.min_value = 0.50
+	bike_op_slider.max_value = 1.00
+	bike_op_slider.step = 0.05
+	bike_op_slider.value = bike_hud_opacity
+	bike_op_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bike_op_val_lbl = Label.new()
+	bike_op_val_lbl.text = "%d%%" % roundi(bike_hud_opacity * 100.0)
+	bike_op_val_lbl.add_theme_font_size_override("font_size", 13)
+	bike_op_slider.value_changed.connect(func(val: float):
+		bike_hud_opacity = val
+		bike_op_val_lbl.text = "%d%%" % roundi(val * 100.0)
+		_apply_all_settings()
+		_save_settings())
+	bo_h.add_child(bo_lbl)
+	bo_h.add_child(bike_op_slider)
+	bo_h.add_child(bike_op_val_lbl)
+	c_sz_v.add_child(bo_h)
+	c_bike_sz.add_child(c_sz_v)
+	ctrl.add_child(c_bike_sz)
+
+	var c_bike_mode := PanelContainer.new()
+	var c_bm_v := VBoxContainer.new()
+	c_bm_v.add_theme_constant_override("separation", 6)
+	var bm_lbl := Label.new()
+	bm_lbl.text = "Bike Steer Controls"
+	bm_lbl.add_theme_font_size_override("font_size", 13)
+	c_bm_v.add_child(bm_lbl)
+	var bm_row := HBoxContainer.new()
+	bm_row.add_theme_constant_override("separation", 6)
+	for mpair in [["buttons", "Arrows L/R"], ["stick", "Steer Stick"], ["swap", "Swap Sides"]]:
+		var mid: String = mpair[0]
+		var mb := Button.new()
+		mb.name = "BikeMode_" + mid
+		mb.text = mpair[1]
+		mb.add_theme_font_size_override("font_size", 11)
+		mb.pressed.connect(func(): set_bike_steer_mode(mid))
+		bike_mode_btns[mid] = mb
+		bm_row.add_child(mb)
+	c_bm_v.add_child(bm_row)
+	c_bike_mode.add_child(c_bm_v)
+	ctrl.add_child(c_bike_mode)
+
+	var c_bike_sw := PanelContainer.new()
+	var c_sw_v := VBoxContainer.new()
+	c_sw_v.add_theme_constant_override("separation", 6)
+	bike_sw_check = CheckButton.new()
+	bike_sw_check.name = "BikeSwitchgearToggle"
+	bike_sw_check.text = "Show Light / Horn / Stand"
+	bike_sw_check.add_theme_font_size_override("font_size", 13)
+	bike_sw_check.button_pressed = bike_switchgear
+	bike_sw_check.toggled.connect(func(on: bool):
+		bike_switchgear = on
+		_apply_all_settings()
+		_save_settings())
+	c_sw_v.add_child(bike_sw_check)
+	var rst_btn := Button.new()
+	rst_btn.name = "BikeResetBtn"
+	rst_btn.text = "Reset Bike UI (120%)"
+	rst_btn.add_theme_font_size_override("font_size", 12)
+	rst_btn.pressed.connect(func():
+		bike_hud_scale = 1.20
+		bike_hud_opacity = 0.92
+		bike_steer_mode = "buttons"
+		bike_switchgear = true
+		_apply_all_settings()
+		_save_settings()
+		_refresh_settings_ui())
+	c_sw_v.add_child(rst_btn)
+	c_bike_sw.add_child(c_sw_v)
+	c_bike_sw.set_meta("reset_btn", rst_btn)
+	ctrl.add_child(c_bike_sw)
+
+	ctrl.set_meta("cards", [c_cam, c_bike_sz, c_bike_mode, c_bike_sw])
 	tab_bodies["ctrl"] = ctrl
 	v.add_child(ctrl)
 
@@ -705,10 +959,10 @@ func _build_controls_drawer() -> PanelContainer:
 	return p
 
 func _build_bottom_dock() -> CenterContainer:
-	var wrap := CenterContainer.new()
+	var dock_container := CenterContainer.new()
 	dock_panel = PanelContainer.new()
 	dock_panel.name = "BottomDock"
-	wrap.add_child(dock_panel)
+	dock_container.add_child(dock_panel)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -791,11 +1045,12 @@ func _build_bottom_dock() -> CenterContainer:
 		dock_buttons[id] = btn
 		row.add_child(btn)
 
-	return wrap
+	return dock_container
 
 # --- Actions & State ---
 
 func open_menu() -> void:
+	_ensure_world_ready()
 	if game == null:
 		return
 	pending_spawn_teleport = false
@@ -813,6 +1068,7 @@ func open_menu() -> void:
 	_refresh_dock_and_header()
 
 func start_or_resume_game() -> void:
+	_ensure_world_ready()
 	if game == null:
 		return
 	aerial_preview = false
@@ -835,6 +1091,7 @@ func toggle_drawer(id: String) -> void:
 		open_drawer(id)
 
 func open_drawer(id: String) -> void:
+	_ensure_world_ready()
 	active_drawer = id
 	for key in drawer_panels:
 		drawer_panels[key].visible = (key == id)
@@ -869,6 +1126,7 @@ func select_spawn(id: String, launch_now := false) -> void:
 		start_or_resume_game()
 
 func toggle_aerial_preview() -> void:
+	_ensure_world_ready()
 	if game == null:
 		return
 	aerial_preview = not aerial_preview
@@ -886,11 +1144,26 @@ func set_settings_tab(tab_id: String) -> void:
 	_refresh_settings_ui()
 
 func set_quality_preset(preset_name: String) -> void:
+	_ensure_world_ready()
 	if not PRESETS.has(preset_name):
 		return
 	quality_preset = preset_name
 	shadow_distance = float(PRESETS[preset_name]["shadow"])
 	msaa_enabled = bool(PRESETS[preset_name]["msaa"])
+	_apply_all_settings()
+	_save_settings()
+	_refresh_settings_ui()
+
+func set_target_fps(fps_val: int) -> void:
+	target_fps = fps_val
+	_apply_all_settings()
+	_save_settings()
+	_refresh_settings_ui()
+
+func set_bike_steer_mode(mode: String) -> void:
+	if mode not in ["buttons", "stick", "swap"]:
+		return
+	bike_steer_mode = mode
 	_apply_all_settings()
 	_save_settings()
 	_refresh_settings_ui()
@@ -938,16 +1211,47 @@ func _refresh_settings_ui() -> void:
 		var pb: Button = preset_btns[pname]
 		var on: bool = (pname == quality_preset)
 		_style_button(pb, pal["accent"] if on else pal["card"], pal["accent"] if on else pal["card_hover"], pal["accent_text"] if on else pal["text"], 8, pal["border"], 10, 5)
+	for fval in fps_btns:
+		var fb: Button = fps_btns[fval]
+		var on: bool = (int(fval) == target_fps)
+		_style_button(fb, pal["accent"] if on else pal["card"], pal["accent"] if on else pal["card_hover"], pal["accent_text"] if on else pal["text"], 8, pal["border"], 10, 4)
+	for mid: String in bike_mode_btns:
+		var mb: Button = bike_mode_btns[mid]
+		var on: bool = (mid == bike_steer_mode)
+		_style_button(mb, pal["accent"] if on else pal["card"], pal["accent"] if on else pal["card_hover"], pal["accent_text"] if on else pal["text"], 8, pal["border"], 8, 5)
+	if tab_bodies.has("ctrl"):
+		var ctrl_cards = tab_bodies["ctrl"].get_meta("cards", [])
+		for cc in ctrl_cards:
+			if cc.has_meta("reset_btn"):
+				_style_button(cc.get_meta("reset_btn"), pal["card"], pal["card_hover"], pal["accent"], 8, pal["border"], 10, 5)
 	if shadow_val_lbl:
 		shadow_val_lbl.text = "%dm" % roundi(shadow_distance)
 		shadow_val_lbl.add_theme_color_override("font_color", pal["accent"])
 	if msaa_check:
 		msaa_check.set_pressed_no_signal(msaa_enabled)
+	if show_fps_check:
+		show_fps_check.set_pressed_no_signal(show_fps)
+	if bike_scale_slider:
+		bike_scale_slider.set_value_no_signal(bike_hud_scale)
+	if bike_scale_val_lbl:
+		bike_scale_val_lbl.text = "%d%%" % roundi(bike_hud_scale * 100.0)
+	if bike_op_slider:
+		bike_op_slider.set_value_no_signal(bike_hud_opacity)
+	if bike_op_val_lbl:
+		bike_op_val_lbl.text = "%d%%" % roundi(bike_hud_opacity * 100.0)
+	if bike_sw_check:
+		bike_sw_check.set_pressed_no_signal(bike_switchgear)
 	if preset_pill_btn:
 		preset_pill_btn.text = "%s%s" % [quality_preset, " (2x)" if msaa_enabled else ""]
 
 func _refresh_theme_icons() -> void:
 	var pal: Dictionary = THEMES[theme_id]
+	var sig := "%s|%s" % [theme_id, str(muted)]
+	if sig == _last_icon_sig:
+		if theme_btn:
+			theme_btn.text = pal["label"]
+		return
+	_last_icon_sig = sig
 	var ahex: String = pal["accent_hex"]
 	if header_badge_icon:
 		header_badge_icon.texture = UIIcons.make_icon("home", ahex, 2.0)
@@ -1031,8 +1335,21 @@ func _apply_theme() -> void:
 
 func _apply_all_settings() -> void:
 	if game != null:
-		game.apply_graphics(msaa_enabled, shadow_distance)
+		var p: Dictionary = PRESETS.get(quality_preset, PRESETS["Low-End Mobile"])
+		var is_mob := OS.has_feature("web") or OS.has_feature("mobile")
+		var r_scale := float(p.get("scale_mobile" if is_mob else "scale_desktop", 1.0))
+		var s_splits := int(p.get("splits_mobile" if is_mob else "splits_desktop", p.get("splits", 0)))
+		var s_atlas := int(p.get("atlas_mobile" if is_mob else "atlas_desktop", p.get("atlas", 2048)))
+		var s_soft := int(p.get("soft_mobile" if is_mob else "soft", p.get("soft", 1)))
+		game.apply_graphics(msaa_enabled, shadow_distance, r_scale, s_splits, s_atlas, s_soft, target_fps, show_fps)
 		game.set_camera_sensitivity(sensitivity)
+		if game.has_method("apply_bike_controls"):
+			game.apply_bike_controls({
+				"hud_scale": bike_hud_scale,
+				"hud_opacity": bike_hud_opacity,
+				"steer_mode": bike_steer_mode,
+				"show_switchgear": bike_switchgear,
+			})
 	var bus := AudioServer.get_bus_index("Master")
 	if bus >= 0:
 		AudioServer.set_bus_mute(bus, muted)
@@ -1046,24 +1363,54 @@ func _load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(settings_path) != OK:
 		return
+	var cfg_ver := int(cfg.get_value("graphics", "settings_version", 1))
+	if OS.has_feature("mobile") and cfg_ver < 2:
+		# One-time clean migration so existing phones get Low-End Mobile 45-60 FPS & unmuted audio!
+		quality_preset = "Low-End Mobile"
+		shadow_distance = float(PRESETS[quality_preset]["shadow"])
+		msaa_enabled = false
+		target_fps = 60
+		show_fps = bool(cfg.get_value("graphics", "show_fps", true))
+		master_volume = 1.0
+		muted = false
+		_save_settings()
+		return
 	quality_preset = str(cfg.get_value("graphics", "preset", default_preset))
 	if not PRESETS.has(quality_preset):
 		quality_preset = default_preset
 	shadow_distance = float(cfg.get_value("graphics", "shadow_distance", PRESETS[quality_preset]["shadow"]))
 	shadow_distance = maxf(shadow_distance, float(PRESETS[quality_preset]["shadow"]))
 	msaa_enabled = bool(cfg.get_value("graphics", "msaa", PRESETS[quality_preset]["msaa"]))
+	target_fps = int(cfg.get_value("graphics", "target_fps", 0))
+	show_fps = bool(cfg.get_value("graphics", "show_fps", false))
+	bike_hud_scale = clampf(float(cfg.get_value("bike_controls", "hud_scale", 1.20)), 0.85, 1.45)
+	bike_hud_opacity = clampf(float(cfg.get_value("bike_controls", "hud_opacity", 0.92)), 0.50, 1.00)
+	bike_steer_mode = str(cfg.get_value("bike_controls", "steer_mode", "buttons"))
+	if bike_steer_mode not in ["buttons", "stick", "swap"]:
+		bike_steer_mode = "buttons"
+	bike_switchgear = bool(cfg.get_value("bike_controls", "show_switchgear", true))
 	sensitivity = clampf(float(cfg.get_value("controls", "sensitivity", 1.0)), 0.4, 2.0)
-	master_volume = clampf(float(cfg.get_value("audio", "master_volume", 0.8)), 0.0, 1.0)
-	muted = bool(cfg.get_value("audio", "muted", false))
+	master_volume = clampf(float(cfg.get_value("audio", "master_volume", 1.0)), 0.0, 1.0)
+	if master_volume < 0.05:
+		master_volume = 1.0
+	# Never boot silently stuck muted from an earlier session; user can still mute in-game anytime.
+	muted = false
 	var saved_theme := str(cfg.get_value("ui", "theme", "morning"))
 	if THEMES.has(saved_theme):
 		theme_id = saved_theme
 
 func _save_settings() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("graphics", "settings_version", 2)
 	cfg.set_value("graphics", "preset", quality_preset)
 	cfg.set_value("graphics", "shadow_distance", shadow_distance)
 	cfg.set_value("graphics", "msaa", msaa_enabled)
+	cfg.set_value("graphics", "target_fps", target_fps)
+	cfg.set_value("graphics", "show_fps", show_fps)
+	cfg.set_value("bike_controls", "hud_scale", bike_hud_scale)
+	cfg.set_value("bike_controls", "hud_opacity", bike_hud_opacity)
+	cfg.set_value("bike_controls", "steer_mode", bike_steer_mode)
+	cfg.set_value("bike_controls", "show_switchgear", bike_switchgear)
 	cfg.set_value("controls", "sensitivity", sensitivity)
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("audio", "muted", muted)

@@ -93,13 +93,15 @@ func set_view(title: String) -> void:
 
 func update_status(place: String, yaw: float) -> void:
 	var degrees := posmod(roundi(-rad_to_deg(yaw)),360)
-	if place != location or degrees != heading:
+	if place != location or absi(degrees - heading) >= 3:
 		location = place
 		heading = degrees
 		queue_redraw()
 
 func move_axis(dt: float) -> Vector2:
-	if menu_open or not focused or not view.is_empty(): return Vector2.ZERO
+	if menu_open or not focused or not view.is_empty() or mode == "car": return Vector2.ZERO
+	if mode == "bike" and bike_axis != Vector2.ZERO:
+		return Vector2(clampf(bike_axis.x, -1.0, 1.0), clampf(bike_axis.y, -1.0, 1.0))
 	if stick != Vector2.ZERO:
 		turn_key = 0
 		return stick
@@ -126,6 +128,8 @@ func running() -> bool:
 	return sprint or Input.is_key_pressed(KEY_SHIFT)
 
 func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
+	if mode == "car" and view.is_empty():
+		return
 	if not touch_mode:
 		touch_mode = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -206,10 +210,18 @@ func label(text: String, center: Vector2, px: int, color := WHITE) -> void:
 	draw_string(font,center+Vector2(-width*.5,px*.35),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 
 func skip_button(action: String) -> bool:
-	return (mode == "swim" and action in ["bike","sit","jump"]) or (mode == "bike" and action == "sit")
+	if mode == "car" and view.is_empty():
+		return true
+	if mode == "swim" and action in ["bike", "sit", "jump"]:
+		return true
+	if mode == "bike":
+		if bike_hud_active and view.is_empty():
+			return action in ["bank", "home", "bridge", "map", "closer", "farther", "run", "sit", "menu"]
+		return action == "sit"
+	return false
 
 func _draw() -> void:
-	if menu_open or (bike_hud_active and mode == "bike" and view.is_empty()): return
+	if menu_open or (bike_hud_active and mode == "bike" and view.is_empty()) or (mode == "car" and view.is_empty()): return
 	var title := location if view.is_empty() else view
 	var base := Vector2(57,58)
 	panel(Rect2(22,25,235,66),INK,17)

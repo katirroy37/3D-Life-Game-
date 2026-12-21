@@ -121,47 +121,6 @@ func build() -> void:
 	var trees := Node3D.new()
 	trees.name="OakGrove"
 	add(trees)
-	var oak_scene=load("res://environment/assets/oak.glb").instantiate()
-	var distant_scene=load("res://environment/assets/oak_distant.glb").instantiate()
-	var oak_mesh := find_mesh(oak_scene).mesh
-	var distant_mesh := find_mesh(distant_scene).mesh
-	var clusters: Dictionary={}
-	for item in data.trees:
-		var pos := vec(item.position)
-		var key := Vector2i(floori(pos.x/28),floori(pos.z/28))
-		if not clusters.has(key):clusters[key]=[]
-		clusters[key].append(item)
-	# Explicit transforms survive both headless export and editor reload; meshes remain shared.
-	for index in data.trees.size():
-		var item: Dictionary=data.trees[index]
-		for lod in 2:
-			var inst := MeshInstance3D.new()
-			inst.name="Oak_%03d_LOD%d" % [index,lod]
-			inst.mesh=oak_mesh if lod==0 else distant_mesh
-			add(inst,trees)
-			inst.position=vec(item.position)
-			inst.rotation.y=item.rotation_y
-			var scale3 := vec(item.scale)
-			inst.scale=Vector3(scale3.x,scale3.z,scale3.y)
-			inst.visibility_range_begin=0 if lod==0 else 46
-			inst.visibility_range_end=46 if lod==0 else 230
-			if lod==1:inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for item in data.trees:
-		var p := vec(item.position)
-		if Vector2(p.x,p.z).length()>85:continue
-		var body:=StaticBody3D.new()
-		body.name="OakTrunk"
-		add(body,trees)
-		body.position=p+Vector3.UP*2
-		var shape:=CollisionShape3D.new()
-		var cylinder:=CylinderShape3D.new()
-		cylinder.radius=.30*item.scale[0]
-		cylinder.height=4
-		shape.shape=cylinder
-		add(shape,body)
-	oak_scene.free()
-	distant_scene.free()
-
 	var homes:=Node3D.new()
 	homes.name="NeighbourHomes"
 	add(homes)
@@ -302,5 +261,5 @@ func build() -> void:
 	assert(packed.pack(scene)==OK)
 	var error:=ResourceSaver.save(packed,"res://environment/VillageEnvironment.tscn")
 	assert(error==OK)
-	print("VILLAGE_SCENE_READY trees=",data.trees.size()," houses=",data.houses.size()," tree_clusters=",clusters.size())
+	print("VILLAGE_SCENE_READY houses=",data.houses.size())
 	quit()
