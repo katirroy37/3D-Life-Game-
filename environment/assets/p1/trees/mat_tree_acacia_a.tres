@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://environment/assets/p1/tree_unified.gdshader" id="1_8xo55"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8xo55")
+shader_parameter/tip_sway = 0.02
+shader_parameter/sway_start_y = 2.0
+shader_parameter/sway_top_y = 11.0
+shader_parameter/sway_amp = 0.08
+shader_parameter/flutter_amp = 0.032
+shader_parameter/sway_speed = 1.32
+shader_parameter/hue_shift_amt = 0.14
+shader_parameter/warm_tint = Color(1.08, 1.02, 0.82, 1)
+shader_parameter/cool_tint = Color(0.88, 0.9, 0.78, 1)

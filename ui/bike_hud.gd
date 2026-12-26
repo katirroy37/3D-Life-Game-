@@ -60,6 +60,8 @@ var tap_boxes: Dictionary = {}
 var hold_buttons: Dictionary = {}
 
 var _root_margin: MarginContainer
+var _area_panel: PanelContainer
+var _nav_left_spacer: Control
 var _bot_row: HBoxContainer
 var _top_right_row: HBoxContainer
 var _steer_pad_box: Control
@@ -168,6 +170,16 @@ func _reset_caches() -> void:
 	_last_ind_l = -1
 	_last_ind_r = -1
 
+func set_nav_hud_layout(compass_on: bool, minimap_top_left: bool, minimap_bottom_y: float) -> void:
+	if _root_margin:
+		_root_margin.add_theme_constant_override("margin_top", 62 if compass_on else 14)
+	if _area_panel:
+		_area_panel.visible = not minimap_top_left
+	if _nav_left_spacer:
+		var top_pad := 62.0 if compass_on else 14.0
+		_nav_left_spacer.visible = minimap_top_left
+		_nav_left_spacer.custom_minimum_size = Vector2(0, maxf(0.0, minimap_bottom_y - top_pad + 6.0)) if minimap_top_left else Vector2.ZERO
+
 func _apply_opacity() -> void:
 	var c := Color(1.0, 1.0, 1.0, hud_opacity)
 	if _bot_row:
@@ -223,14 +235,20 @@ func _build_top_bar(parent: VBoxContainer) -> void:
 	left_col.add_theme_constant_override("separation", 6)
 	top_row.add_child(left_col)
 
-	var area_panel := _make_panel(BG_DARK, Color(1, 1, 1, 0.16), _sz(14, true), _sz(12, true), _sz(7, true))
-	area_panel.custom_minimum_size = _vsz(204, 56, true)
-	left_col.add_child(area_panel)
+	_nav_left_spacer = Control.new()
+	_nav_left_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nav_left_spacer.custom_minimum_size = Vector2(0, 0)
+	_nav_left_spacer.visible = false
+	left_col.add_child(_nav_left_spacer)
+
+	_area_panel = _make_panel(BG_DARK, Color(1, 1, 1, 0.16), _sz(14, true), _sz(12, true), _sz(7, true))
+	_area_panel.custom_minimum_size = _vsz(204, 56, true)
+	left_col.add_child(_area_panel)
 
 	var area_v := VBoxContainer.new()
 	area_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	area_v.add_theme_constant_override("separation", 1)
-	area_panel.add_child(area_v)
+	_area_panel.add_child(area_v)
 
 	var sub_row := HBoxContainer.new()
 	sub_row.mouse_filter = Control.MOUSE_FILTER_IGNORE

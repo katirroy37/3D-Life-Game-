@@ -435,7 +435,7 @@ func _merge_skinned_parts() -> void:
 		skeleton.remove_child(part)
 		part.queue_free()
 
-func _merge_mesh_list(parts: Array[MeshInstance3D], target_skin: Skin, remap_skin: bool, name_to_bind: Dictionary = {}) -> ArrayMesh:
+func _merge_mesh_list(parts: Array[MeshInstance3D], _target_skin: Skin, remap_skin: bool, name_to_bind: Dictionary = {}) -> ArrayMesh:
 	var buckets := {}
 	var order: Array[String] = []
 	for part: MeshInstance3D in parts:
@@ -499,7 +499,7 @@ func _merge_mesh_list(parts: Array[MeshInstance3D], target_skin: Skin, remap_ski
 			var src_i = arr[Mesh.ARRAY_INDEX]
 			var vcount := src_v.size()
 			var base_v: int = (b["verts"] as PackedVector3Array).size()
-			var bones_per_v: int = src_b.size() / maxi(1, vcount)
+			var bones_per_v: int = floori(float(src_b.size()) / float(maxi(1, vcount)))
 
 			var dst_v: PackedVector3Array = b["verts"]
 			var dst_n: PackedVector3Array = b["norms"]

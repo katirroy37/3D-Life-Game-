@@ -4,18 +4,28 @@ const Motorcycle = preload("res://player/motorcycle.gd")
 const OrbitCamera = preload("res://player/orbit_camera.gd")
 const Controls = preload("res://controls/explore_controls.gd")
 const BikeHUD = preload("res://ui/bike_hud.gd")
+const VillageMapView = preload("res://ui/village_map_view.gd")
+const IndiaMapAtlasUI = preload("res://ui/india_map_atlas_ui.gd")
+const NavCompassHUD = preload("res://ui/nav_compass_hud.gd")
+const MiniMapHUD = preload("res://ui/mini_map_hud.gd")
+const BoatFleet = preload("res://added/boat_fleet.gd")
+const KestrelPlacements = preload("res://world/india/placements/kestrel.gd")
+const KestrelFactory = preload("res://features/vehicles/kestrel/kestrel_factory.gd")
 const WorldSectorStreamer = preload("res://environment/world_sector_streamer.gd")
+const Sagar = preload("res://environment/ocean/sagar.gd")
+var ocean := Sagar.new()
 const SPAWN := Vector3(1.0, .15, 16.0)
 const WALK_SPEED := 2.45
 const RUN_SPEED := 6.2
 const GRAVITY := 20.0
 const JUMP_SPEED := 5.8
-const WORLD_MIN_X := -788.0
-const WORLD_MAX_X := 788.0
-const WORLD_MIN_Z := -818.0
-const WORLD_MAX_Z := 558.0
+const WORLD_MIN_X := World10KmConfig.PLAYABLE_MIN_X
+const WORLD_MAX_X := World10KmConfig.PLAYABLE_MAX_X
+const WORLD_MIN_Z := World10KmConfig.PLAYABLE_MIN_Z
+const WORLD_MAX_Z := World10KmConfig.PLAYABLE_MAX_Z
 
 signal menu_requested
+signal nav_layout_saved(norm_pos: Vector2)
 
 @onready var player: CharacterBody3D = $Player
 @onready var camera: Camera3D = $Player/Eyes
@@ -42,7 +52,41 @@ var jump_buffer := 0.0
 var grace := 0.0
 var boundary_notice := 0.0
 var sector_streamer: Node = null
+var control_session: ControlSession = null
 var _menu_settled := false
+var _shader_warmup_holder: Node3D = null
+var _shader_warmup_frames := 0
+var _india_map_overlay: Control = null
+var _india_map_view: Control = null
+var _india_map_atlas: Control = null
+var _india_map_info: Label = null
+var _india_map_mode_btn: Button = null
+var _india_map_tp_btn: Button = null
+var _india_map_wp_btn: Button = null
+var _india_map_target_pos := Vector3(1.0, 0.15, 16.0)
+var _india_map_target_label := ""
+var _india_map_has_target := false
+var nav_compass: Control = null
+var mini_map: Control = null
+var nav_hud_cfg: Dictionary = {
+	"show_compass": true,
+	"show_minimap": true,
+	"shape": "circle",
+	"rotation_mode": "heading",
+	"auto_zoom": true,
+	"map_size": 144.0,
+	"opacity": 0.92,
+	"show_roads": true,
+	"show_waypoint": true,
+	"show_landmarks": true,
+	"norm_x": 0.015,
+	"norm_y": 0.020,
+}
+var nav_waypoint_active := false
+var nav_waypoint_pos := Vector3.ZERO
+var nav_waypoint_label := ""
+var _nav_hud_edit_mode := false
+var _last_nav_layout_sig := ""
 
 func _ready() -> void:
 	setup_bike()
@@ -57,7 +101,10 @@ func _ready() -> void:
 	bike_hud.action_pressed.connect(on_bike_hud_action)
 	$HUD.add_child(controls)
 	$HUD.add_child(bike_hud)
+	_setup_nav_hud()
+	_setup_india_map_overlay()
 	_setup_fps_overlay()
+	$HUD.add_child(preload("res://ui/india_regions.gd").new())
 	controls.bike_hud_active = true
 	controls.command.connect(on_command)
 	controls.look.connect(rotate_view)
@@ -67,17 +114,60 @@ func _ready() -> void:
 	else:
 		camera.current = true
 	camera.fov = 64
+	camera.near = 0.2
 	camera.position = Vector3(0,1.26,0) + Vector3.BACK.rotated(Vector3.RIGHT,orbit.pitch)*orbit.zoom
 	camera.rotation.x = orbit.pitch
 	if not start_in_menu and (OS.has_feature("web") or OS.has_feature("mobile")):
 		apply_graphics(false, 70.0, 0.72, 0, 1024, 0, 0, show_fps_overlay)
-		camera.far = 850.0
+		camera.far = 1150.0
 	else:
-		camera.far = 850.0 if (OS.has_feature("web") or OS.has_feature("mobile")) else 1800.0
+		camera.far = 1150.0 if (OS.has_feature("web") or OS.has_feature("mobile")) else 1600.0
+	control_session = ControlSession.new()
+	control_session.name = "ControlSession"
+	add_child(control_session)
+	control_session.control_changed.connect(_on_control_changed)
 	sector_streamer = WorldSectorStreamer.new()
 	sector_streamer.name = "WorldSectorStreamer"
 	add_child(sector_streamer)
 	sector_streamer.setup(self)
+	ocean.name = "Sagar"
+	add_child(ocean)
+	ocean.setup(player, sector_streamer.world_10km.get_generator().ocean_materials())
+	orbit.ocean = ocean
+	_setup_boats()
+	_setup_kestrel()
+	if OS.has_feature("web") or OS.has_feature("mobile"):
+		sector_streamer.set_low_mobile_mode(true)
+	if DisplayServer.get_name() != "headless":
+		_warmup_10km_shaders()
+
+func _setup_boats() -> void:
+	if get_node_or_null("BoatFleet") != null:
+		return
+	var fleet := BoatFleet.new()
+	fleet.name = "BoatFleet"
+	add_child(fleet)
+	fleet.spawn_fleet()
+
+func _on_control_changed(_prev_id: StringName, current_id: StringName) -> void:
+	var bgm := get_node_or_null("/root/GameBGM")
+	if bgm != null and bgm.has_method("set_vehicle_active"):
+		bgm.set_vehicle_active(current_id != ControlSession.PLAYER_ID)
+
+func _setup_kestrel() -> void:
+	if get_node_or_null("Kestrel04") != null:
+		return
+	for spec: Dictionary in KestrelPlacements.entries():
+		var kestrel := KestrelFactory.create(spec["definition"], String(spec["name"]))
+		if kestrel == null:
+			push_error("Invalid Kestrel definition for %s" % String(spec["id"]))
+			continue
+		kestrel.name = String(spec["id"])
+		var xz: Vector2 = spec["xz"]
+		var ky: float = sector_streamer.sample_height(xz.x, xz.y) if sector_streamer else 0.15
+		kestrel.position = Vector3(xz.x, ky + 0.04, xz.y)
+		kestrel.rotation.y = float(spec["yaw"])
+		add_child(kestrel)
 
 func enable_world_shadows() -> void:
 	for group_name: String in ["RiverAndBridge"]:
@@ -165,14 +255,14 @@ func apply_graphics(msaa: bool, max_shadow: float, render_scale: float = 1.0, sh
 			vp.scaling_3d_scale = 1.0
 	if has_node("WarmMorningSun"):
 		var sun := $WarmMorningSun as DirectionalLight3D
-		var eff_shadow := minf(max_shadow, 45.0) if (soft_quality == 0 and OS.has_feature("mobile")) else max_shadow
+		var eff_shadow := clampf(max_shadow, 60.0, 100.0) if (soft_quality == 0 and OS.has_feature("mobile")) else max_shadow
 		sun.directional_shadow_max_distance = eff_shadow
 		if shadow_splits == 0:
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 		elif shadow_splits >= 1:
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	var eff_atlas := 512 if (soft_quality == 0 and OS.has_feature("mobile")) else shadow_atlas
-	RenderingServer.directional_shadow_atlas_set_size(clampi(eff_atlas, 512, 4096), false)
+	var eff_atlas := 1024 if (soft_quality == 0 and OS.has_feature("mobile")) else shadow_atlas
+	RenderingServer.directional_shadow_atlas_set_size(clampi(eff_atlas, 1024, 4096), false)
 	var sq := RenderingServer.SHADOW_QUALITY_HARD
 	if soft_quality == 1:
 		sq = RenderingServer.SHADOW_QUALITY_SOFT_LOW
@@ -185,10 +275,15 @@ func apply_graphics(msaa: bool, max_shadow: float, render_scale: float = 1.0, sh
 		# Full-screen multi-pass glow & adjustment hurt Adreno 619 TBDR fill rate & VRAM.
 		env_node.environment.glow_enabled = not is_mobile_or_low
 		env_node.environment.adjustment_enabled = soft_quality >= 1 and not OS.has_feature("mobile")
+		env_node.environment.fog_enabled = true
+		env_node.environment.fog_density = 0.00105 if is_mobile_or_low else 0.00076
 	_apply_mobile_scene_opts(is_mobile_or_low)
 	_set_light_foliage(is_mobile_or_low)
+	if sector_streamer != null and sector_streamer.has_method("set_low_mobile_mode"):
+		sector_streamer.set_low_mobile_mode(is_mobile_or_low)
 	if camera:
-		camera.far = 750.0 if is_mobile_or_low else 1800.0
+		camera.near = 0.2
+		camera.far = 1150.0 if is_mobile_or_low else 1600.0
 	Engine.max_fps = maxi(0, target_fps)
 	show_fps_overlay = fps_on
 	if fps_label:
@@ -532,6 +627,9 @@ func _set_light_foliage(enabled: bool) -> void:
 				_original_foliage[batch] = source
 				var local := source.duplicate() as MultiMesh
 				local.mesh = LIGHT_FOLIAGE[key]
+				var sb := source.buffer
+				if sb.size() > 0:
+					local.buffer = sb.duplicate()
 				batch.multimesh = local
 
 func apply_bike_controls(cfg: Dictionary) -> void:
@@ -554,7 +652,166 @@ func _setup_fps_overlay() -> void:
 	$HUD.add_child(fps_label)
 	set_process(show_fps_overlay)
 
+func _warmup_10km_shaders() -> void:
+	if camera == null or sector_streamer == null or sector_streamer.world_10km == null:
+		return
+	var gen = sector_streamer.world_10km.get_generator()
+	if gen == null or not gen.has_method("get_warmup_materials"):
+		return
+	var mats: Array[Material] = gen.get_warmup_materials()
+	if mats.is_empty():
+		return
+	_shader_warmup_holder = Node3D.new()
+	_shader_warmup_holder.name = "Warmup10KmShaders"
+	camera.add_child(_shader_warmup_holder)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.0005, 0.0005)
+	for i in range(mats.size()):
+		var mi := MeshInstance3D.new()
+		mi.mesh = quad
+		mi.material_override = mats[i]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3((float(i) - 1.5) * 0.0006, 0.0, -0.35)
+		_shader_warmup_holder.add_child(mi)
+	_shader_warmup_frames = 3
+	set_process(true)
+
+func _setup_nav_hud() -> void:
+	nav_compass = NavCompassHUD.new()
+	nav_compass.name = "NavCompassHUD"
+	$HUD.add_child(nav_compass)
+	nav_compass.apply_config(nav_hud_cfg)
+
+	mini_map = MiniMapHUD.new()
+	mini_map.name = "MiniMapHUD"
+	$HUD.add_child(mini_map)
+	mini_map.apply_config(nav_hud_cfg)
+	mini_map.map_tapped.connect(func():
+		if not overview_mode and not menu_open:
+			show_view("WholeMap"))
+	mini_map.layout_changed.connect(func(np: Vector2):
+		nav_hud_cfg["norm_x"] = np.x
+		nav_hud_cfg["norm_y"] = np.y
+		_sync_vehicle_nav_layout(true)
+		nav_layout_saved.emit(np))
+	mini_map.edit_finished.connect(func():
+		_nav_hud_edit_mode = false
+		if not menu_open and not controls.touch_mode and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	controls.show_legacy_compass = not bool(nav_hud_cfg.get("show_minimap", true))
+	_sync_vehicle_nav_layout(true)
+	set_process(true)
+
+func _sync_vehicle_nav_layout(force := false) -> void:
+	var compass_on := bool(nav_hud_cfg.get("show_compass", true))
+	var mm_on := bool(nav_hud_cfg.get("show_minimap", true))
+	var nx := float(nav_hud_cfg.get("norm_x", 0.015))
+	var ny := float(nav_hud_cfg.get("norm_y", 0.020))
+	var mm_sz := float(nav_hud_cfg.get("map_size", 144.0))
+	var mm_top_left := mm_on and nx < 0.22 and ny < 0.25
+	var mm_bottom := (ny * maxf(get_viewport().get_visible_rect().size.y, 720.0) + mm_sz + 26.0) if is_inside_tree() else (14.0 + mm_sz + 26.0)
+	if mini_map and is_inside_tree():
+		mm_bottom = mini_map.position.y + mini_map.size.y
+	var sig := "%s|%s|%d|%d" % [str(compass_on), str(mm_top_left), roundi(mm_bottom), $HUD.get_child_count()]
+	if not force and sig == _last_nav_layout_sig:
+		return
+	_last_nav_layout_sig = sig
+	if controls != null:
+		controls.show_legacy_compass = not mm_on
+		controls.queue_redraw()
+	if bike_hud != null and bike_hud.has_method("set_nav_hud_layout"):
+		bike_hud.set_nav_hud_layout(compass_on, mm_top_left, mm_bottom)
+	for ch in $HUD.get_children():
+		if ch != bike_hud and ch.has_method("set_nav_hud_layout"):
+			ch.set_nav_hud_layout(compass_on, mm_top_left, mm_bottom)
+
+func _has_active_nav_hud() -> bool:
+	return _nav_hud_edit_mode or bool(nav_hud_cfg.get("show_compass", true)) or bool(nav_hud_cfg.get("show_minimap", true))
+
+func apply_nav_hud_settings(cfg: Dictionary) -> void:
+	for k in cfg:
+		nav_hud_cfg[k] = cfg[k]
+	if nav_compass:
+		nav_compass.apply_config(nav_hud_cfg)
+	if mini_map:
+		mini_map.apply_config(nav_hud_cfg)
+	_sync_vehicle_nav_layout(true)
+	if _has_active_nav_hud():
+		set_process(true)
+
+func set_nav_theme_colors(p_accent: Color, p_panel: Color) -> void:
+	if nav_compass:
+		nav_compass.set_theme_colors(p_accent, p_panel)
+	if mini_map:
+		mini_map.set_theme_colors(p_accent, p_panel)
+
+func set_nav_waypoint(active: bool, pos: Vector3 = Vector3.ZERO, label: String = "") -> void:
+	nav_waypoint_active = active
+	nav_waypoint_pos = pos
+	nav_waypoint_label = label
+	if nav_compass:
+		nav_compass.set_waypoint(active, pos, label)
+	if mini_map:
+		mini_map.set_waypoint(active, pos, label)
+
+func set_hud_edit_mode(on: bool) -> void:
+	_nav_hud_edit_mode = on
+	if mini_map:
+		mini_map.set_edit_mode(on)
+	if on:
+		set_process(true)
+		if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _active_nav_info() -> Dictionary:
+	var actor: Node3D = player
+	var vtag := "Walk"
+	var vel := Vector3.ZERO
+	if has_meta("active_car") and is_instance_valid(get_meta("active_car")):
+		actor = get_meta("active_car") as Node3D
+		var an := actor.name.to_lower()
+		if an.contains("boat"):
+			vtag = "Boat"
+		elif an.contains("kestrel"):
+			vtag = "Kestrel"
+		else:
+			vtag = "Car"
+		if actor is CharacterBody3D:
+			vel = (actor as CharacterBody3D).velocity
+		elif actor is RigidBody3D:
+			vel = (actor as RigidBody3D).linear_velocity
+		elif "velocity" in actor and actor.velocity is Vector3:
+			vel = actor.velocity
+		elif "speed" in actor:
+			var sp := float(actor.speed)
+			vel = Vector3(0.0, 0.0, sp)
+	elif riding:
+		vtag = "Bike"
+		vel = player.velocity
+	else:
+		vel = player.velocity
+	return {"actor": actor, "pos": actor.global_position, "vel": vel, "tag": vtag}
+
 func _process(delta: float) -> void:
+	if _shader_warmup_holder != null:
+		_shader_warmup_frames -= 1
+		if _shader_warmup_frames <= 0:
+			_shader_warmup_holder.queue_free()
+			_shader_warmup_holder = null
+			if not show_fps_overlay and not _has_active_nav_hud():
+				set_process(false)
+	var show_hud := (not menu_open and not overview_mode) or _nav_hud_edit_mode
+	_sync_vehicle_nav_layout(false)
+	if _has_active_nav_hud():
+		var info := _active_nav_info()
+		var apos: Vector3 = info["pos"]
+		var place := World10KmConfig.area_name_at(apos, SPAWN)
+		if nav_waypoint_active and Vector2(apos.x, apos.z).distance_to(Vector2(nav_waypoint_pos.x, nav_waypoint_pos.z)) < 25.0:
+			set_nav_waypoint(false)
+		if nav_compass:
+			nav_compass.update_state(apos, orbit.yaw, not menu_open and not overview_mode)
+		if mini_map:
+			mini_map.update_state(apos, orbit.yaw, info["vel"], String(info["tag"]), place, show_hud)
 	if not show_fps_overlay or fps_label == null:
 		return
 	var vis := not menu_open
@@ -566,6 +823,9 @@ func _process(delta: float) -> void:
 	_fps_frames += 1
 	if _fps_accum >= 0.45:
 		var val := roundi(float(_fps_frames) / maxf(_fps_accum, 0.001))
+		var mini_on := mini_map != null and mini_map.visible and float(nav_hud_cfg.get("norm_x", 0.015)) < 0.18 and float(nav_hud_cfg.get("norm_y", 0.02)) < 0.25
+		var fy := (float(nav_hud_cfg.get("map_size", 144.0)) + 48.0) if mini_on else (140.0 if (has_meta("active_car") and get_meta("active_car") != null) else 96.0)
+		fps_label.position = Vector2(20, fy)
 		fps_label.text = "%d FPS" % val
 		fps_label.add_theme_color_override("font_color", Color("82f3ce") if val >= 45 else (Color("fbbf24") if val >= 28 else Color("fb7185")))
 		_fps_accum = 0.0
@@ -617,6 +877,166 @@ func on_command(action: String) -> void:
 				model.play_emote("ymca")
 				controls.sitting = false
 
+func _setup_india_map_overlay() -> void:
+	_india_map_overlay = Control.new()
+	_india_map_overlay.name = "IndiaMapOverlay"
+	_india_map_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_india_map_overlay.visible = false
+	_india_map_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	$HUD.add_child(_india_map_overlay)
+
+	var backdrop := ColorRect.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.color = Color(0.04, 0.09, 0.12, 0.90)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_india_map_overlay.add_child(backdrop)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	_india_map_overlay.add_child(margin)
+
+	var panel := PanelContainer.new()
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("11202bf0")
+	psb.border_color = Color(0.51, 0.95, 0.81, 0.35)
+	psb.set_border_width_all(1)
+	psb.set_corner_radius_all(14)
+	psb.content_margin_left = 14
+	psb.content_margin_right = 14
+	psb.content_margin_top = 10
+	psb.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", psb)
+	margin.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	panel.add_child(vbox)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 8)
+	vbox.add_child(hdr)
+
+	var tcol := VBoxContainer.new()
+	tcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tcol.add_theme_constant_override("separation", 0)
+	var title := Label.new()
+	title.text = "Realistic India Open-World Map (50 km × 50 km • 2,500 km²)"
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", Color.WHITE)
+	_india_map_info = Label.new()
+	_india_map_info.text = "Tap any landmark or spot on India to teleport"
+	_india_map_info.add_theme_font_size_override("font_size", 12)
+	_india_map_info.add_theme_color_override("font_color", Color("82f3ce"))
+	tcol.add_child(title)
+	tcol.add_child(_india_map_info)
+	hdr.add_child(tcol)
+
+	var mk_btn := func(txt: String, accent_bg: bool = false) -> Button:
+		var b := Button.new()
+		b.text = txt
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 36)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("82f3ce") if accent_bg else Color(1, 1, 1, 0.12)
+		sb.border_color = Color("82f3ce") if accent_bg else Color(1, 1, 1, 0.24)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(9)
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("hover", sb)
+		b.add_theme_stylebox_override("pressed", sb)
+		b.add_theme_color_override("font_color", Color("0c1a22") if accent_bg else Color.WHITE)
+		b.add_theme_font_size_override("font_size", 12)
+		return b
+
+	var z_out: Button = mk_btn.call("−")
+	z_out.pressed.connect(func():
+		if _india_map_view: _india_map_view.zoom_out())
+	hdr.add_child(z_out)
+
+	var z_in: Button = mk_btn.call("+")
+	z_in.pressed.connect(func():
+		if _india_map_view: _india_map_view.zoom_in())
+	hdr.add_child(z_in)
+
+	_india_map_mode_btn = mk_btn.call("Village Zoom")
+	_india_map_mode_btn.pressed.connect(func():
+		if _india_map_view:
+			var m: String = _india_map_view.toggle_view_mode()
+			_india_map_mode_btn.text = "50 km Map" if m == "village" else "Village Zoom")
+	hdr.add_child(_india_map_mode_btn)
+
+	var aerial_btn: Button = mk_btn.call("3D Aerial")
+	aerial_btn.pressed.connect(func():
+		if _india_map_overlay:
+			_india_map_overlay.visible = false)
+	hdr.add_child(aerial_btn)
+
+	_india_map_wp_btn = mk_btn.call("Set Waypoint")
+	_india_map_wp_btn.name = "MapSetWaypointBtn"
+	_india_map_wp_btn.disabled = true
+	_india_map_wp_btn.pressed.connect(func():
+		if _india_map_has_target:
+			set_nav_waypoint(true, _india_map_target_pos, _india_map_target_label)
+			if _india_map_info:
+				_india_map_info.text = "Waypoint set: %s — follow compass & Mini-Map beacon!" % _india_map_target_label
+			return_to_player())
+	hdr.add_child(_india_map_wp_btn)
+
+	_india_map_tp_btn = mk_btn.call("Teleport Here ▶", true)
+	_india_map_tp_btn.disabled = true
+	_india_map_tp_btn.pressed.connect(func():
+		if _india_map_has_target:
+			teleport(_india_map_target_pos))
+	hdr.add_child(_india_map_tp_btn)
+
+	var close_btn: Button = mk_btn.call("✕ Back")
+	close_btn.pressed.connect(return_to_player)
+	hdr.add_child(close_btn)
+
+	_india_map_view = VillageMapView.new()
+	_india_map_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_india_map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var on_dest := func(lid: String):
+		if World10KmConfig.DESTINATIONS.has(lid):
+			var info: Dictionary = World10KmConfig.DESTINATIONS[lid]
+			_india_map_target_pos = info["pos"]
+			_india_map_target_label = String(info["title"])
+			_india_map_has_target = true
+			if _india_map_tp_btn: _india_map_tp_btn.disabled = false
+			if _india_map_wp_btn: _india_map_wp_btn.disabled = false
+			if _india_map_info: _india_map_info.text = "%s — %s" % [String(info["title"]), String(info["desc"])]
+	var on_wp := func(wxz: Vector2):
+		_india_map_target_pos = Vector3(wxz.x, 0.0, wxz.y)
+		_india_map_has_target = true
+		if _india_map_tp_btn: _india_map_tp_btn.disabled = false
+		if _india_map_wp_btn: _india_map_wp_btn.disabled = false
+		var bname := preload("res://ui/india_regions.gd").at(wxz)
+		if bname.is_empty(): bname = World10KmConfig.area_name_at(_india_map_target_pos)
+		_india_map_target_label = bname
+		if _india_map_info: _india_map_info.text = "Waypoint: %s (X: %d m, Z: %d m)" % [bname, roundi(wxz.x), roundi(wxz.y)]
+	_india_map_view.landmark_selected.connect(on_dest)
+	_india_map_view.waypoint_selected.connect(on_wp)
+
+	_india_map_atlas = IndiaMapAtlasUI.new()
+	_india_map_atlas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_india_map_atlas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_india_map_atlas.setup(
+		_india_map_view,
+		on_dest,
+		on_wp,
+		func(msg: String):
+			if _india_map_info:
+				_india_map_info.text = msg,
+		false
+	)
+	vbox.add_child(_india_map_atlas)
+
 func show_view(path: String) -> void:
 	if not has_node(path): return
 	if overview_mode and (get_node(path).current or (controls.touch_mode and path == "WholeMap")):
@@ -631,6 +1051,20 @@ func show_view(path: String) -> void:
 	player.velocity.z = 0
 	get_node(path).current = true
 	controls.set_view({"WholeMap":"World map","RiverOverview":"River valley","Overview":"Village"}.get(path,path))
+	if path == "WholeMap" and _india_map_overlay != null:
+		_india_map_has_target = false
+		if _india_map_tp_btn: _india_map_tp_btn.disabled = true
+		if _india_map_wp_btn: _india_map_wp_btn.disabled = true
+		if _india_map_view:
+			_india_map_view.set_view_mode("world")
+			_india_map_view.set_player_position(player.position, orbit.yaw)
+		if _india_map_mode_btn: _india_map_mode_btn.text = "Village Zoom"
+		if _india_map_info: _india_map_info.text = "You are at: %s • Tap any spot on India to teleport" % area_name()
+		_india_map_overlay.visible = true
+		if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif _india_map_overlay != null:
+		_india_map_overlay.visible = false
 	_sync_bike_hud()
 	if sector_streamer != null:
 		sector_streamer.sync_now()
@@ -640,6 +1074,10 @@ func return_to_player() -> void:
 		motor.engine.stream_paused = false
 		if motor.horn: motor.horn.stream_paused = false
 	overview_mode = false
+	if _india_map_overlay != null:
+		_india_map_overlay.visible = false
+	if not menu_open and not controls.touch_mode and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
 	controls.set_view("")
 	_sync_bike_hud()
@@ -661,7 +1099,17 @@ func teleport(destination: Vector3) -> void:
 		return_to_player()
 	stop_special()
 	_menu_settled = false
-	player.position = destination
+	var target := destination
+	target.x = clampf(target.x, WORLD_MIN_X, WORLD_MAX_X)
+	target.z = clampf(target.z, WORLD_MIN_Z, WORLD_MAX_Z)
+	if sector_streamer != null:
+		sector_streamer.prepare_location_sync(target)
+		# Auto-resolve ground height for outer-world destinations when caller supplies y==0
+		if not World10KmConfig.is_inside_village(target.x, target.z) and absf(target.y) < 0.05:
+			target.y = sector_streamer.sample_height(target.x, target.z) + 0.35
+			if target.y < -0.95 and World10KmConfig.is_in_ocean(target.x, target.z):
+				target.y = -0.95
+	player.position = target
 	player.velocity = Vector3.ZERO
 	player.rotation.y = 0
 	orbit.reset()
@@ -669,22 +1117,19 @@ func teleport(destination: Vector3) -> void:
 	jump_buffer = 0.0
 	if model: model.rotation.y = PI
 	player.reset_physics_interpolation()
-	if sector_streamer != null:
-		sector_streamer.sync_now()
 
 func area_name() -> String:
-	var p := player.position
-	if absf(p.z-river_center(p.x)) < 32.0:
-		if absf(p.x-140.0)<4.0: return "East bridge"
-		if absf(p.x+230.0)<4.0: return "West bridge"
-		return "Riverbank"
-	if p.z < river_center(p.x): return "Far meadow"
-	if p.y > 9.0: return "Hill road"
-	if p.distance_to(SPAWN) < 70: return "Aangan"
-	return "Countryside"
+	return World10KmConfig.area_name_at(player.position, SPAWN)
 
 func river_center(x: float) -> float:
-	return -186.0 + 7.0*sin(x*.014) + 3.0*sin(x*.031)
+	return World10KmConfig.river_center(x)
+
+func is_in_water(pos: Vector3, depth_thresh := -0.55) -> bool:
+	if pos.y >= depth_thresh:
+		return false
+	if absf(pos.z - river_center(pos.x)) < 29.0:
+		return true
+	return World10KmConfig.is_in_water_body(pos.x, pos.z)
 
 func _physics_process(delta: float) -> void:
 	if menu_open and (riding or swimming): return
@@ -727,6 +1172,19 @@ func _physics_process(delta: float) -> void:
 		swim(direction,delta)
 		return
 	var target := direction * (RUN_SPEED if controls.running() else WALK_SPEED)
+	var xz := Vector2(player.position.x,player.position.z)
+	var off := -World10KmConfig.ocean_signed_distance(xz.x,xz.y)
+	if off >= -7.0:
+		var surface := ocean.height_at(xz,off)
+		var depth := surface - player.position.y
+		var submerged := smoothstep(0.0,0.94,depth)
+		if depth > 0.0:
+			target *= 1.0 - 0.57 * submerged
+			target += ocean.current(xz,off) * (0.18 + submerged)
+		var splash := ocean.contact(delta,depth,surface,player.velocity.length())
+		_update_foot_rings(delta,splash,surface)
+	elif _rings_active:
+		_update_foot_rings(delta,false,0.0)
 	var planar := Vector2(player.velocity.x, player.velocity.z)
 	var accel := 23.0 if player.is_on_floor() else 9.0
 	planar = planar.move_toward(Vector2(target.x,target.z), accel*delta)
@@ -744,7 +1202,8 @@ func _physics_process(delta: float) -> void:
 	jump_buffer = maxf(0, jump_buffer-delta)
 	player.move_and_slide()
 	var p := player.position
-	if has_node("RiverAndBridge") and p.y < -.85 and absf(p.z-river_center(p.x)) < 29:
+	# Base the mode change on sustained depth. A passing crest must not toggle swimming.
+	if has_node("RiverAndBridge") and is_in_water(p, -0.85):
 		enter_water()
 		return
 	elif p.y < -15.0:
@@ -753,7 +1212,11 @@ func _physics_process(delta: float) -> void:
 	orbit.update(player,camera,delta)
 	if model:
 		model.visible = orbit.distance > .68
-		model.update_motion(player.velocity,player.is_on_floor(),delta,axis,orbit.yaw)
+		# A small wave can slide a stationary player without triggering a walk cycle.
+		var motion := player.velocity
+		if off >= -7.0 and axis.is_zero_approx():
+			motion = Vector3.UP * motion.y
+		model.update_motion(motion,player.is_on_floor(),delta,axis,orbit.yaw)
 		controls.sitting = model.sitting
 	controls.update_status("Map boundary" if boundary_notice > 0.0 else area_name(),orbit.yaw)
 
@@ -768,6 +1231,33 @@ var heading: float:
 	get: return motor.heading if motor else PI
 var stroke := 0.0
 var ripples: Array[MeshInstance3D] = []
+var _ring_cursor := 0
+var _rings_active := false
+var _ring_age := [1.0,1.0,1.0]
+
+func _update_foot_rings(dt: float, splash: bool, surface: float) -> void:
+	if ripples.is_empty():
+		return
+	_rings_active = false
+	if splash:
+		var ring := ripples[_ring_cursor]
+		ring.position = Vector3(player.position.x,surface+0.024,player.position.z)
+		ring.show()
+		_ring_age[_ring_cursor] = 0.0
+		_ring_cursor = (_ring_cursor + 1) % ripples.size()
+	for i in ripples.size():
+		var ring := ripples[i]
+		if not ring.visible:
+			continue
+		_ring_age[i] += dt * 1.4
+		var t: float = _ring_age[i]
+		if t >= 1.0:
+			ring.hide()
+			continue
+		_rings_active = true
+		ring.position.y = ocean.height_at(Vector2(ring.position.x,ring.position.z)) + 0.024
+		ring.scale = Vector3.ONE * (0.11 + 0.65*t)
+		ring.material_override.albedo_color = Color(0.76,0.98,1.0,0.46*(1.0-t))
 
 func setup_bike():
 	if not bike: return
@@ -786,6 +1276,7 @@ func setup_bike():
 		ring.mesh = torus
 		var mat := StandardMaterial3D.new()
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.render_priority = 2
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		ring.material_override = mat
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -886,7 +1377,7 @@ func drive(axis: Vector2,dt: float):
 	var braking_input := Input.is_key_pressed(KEY_SPACE) or controls.fingers.values().has("brake") or controls.bike_brake
 	motor.update(axis,controls.running(),braking_input,dt)
 	var p := player.position
-	if p.y < -.35 and absf(p.z-river_center(p.x)) < 29:
+	if is_in_water(p, -0.35):
 		bike.position = Vector3(8.9,.035,6.65)
 		bike.rotation = Vector3(0,deg_to_rad(60),0)
 		stop_special()
@@ -921,14 +1412,24 @@ func enter_water():
 func swim(direction: Vector3,dt: float):
 	stroke += dt
 	var p := player.position
-	var current := Vector3(.52,0,.52*(river_center(p.x+1)-river_center(p.x)))
+	var current: Vector3
+	var xz := Vector2(p.x,p.z)
+	var off := -World10KmConfig.ocean_signed_distance(p.x,p.z)
+	var sea_y := 0.0
+	if off > 0.0:
+		sea_y = ocean.height_at(xz,off)
+		current = ocean.current(xz,off)
+		ocean.contact(dt,sea_y-p.y,sea_y,direction.length()*1.7)
+	else:
+		current = Vector3(.52,0,.52*(river_center(p.x+1)-river_center(p.x)))
 	var wish := direction*(3.8 if controls.running() else 2.25) + current
-	wish.y = clampf((-.98-p.y)*9,-2,4)
+	wish.y = clampf((sea_y-.98-p.y)*9,-2,4)
 	player.velocity = player.velocity.move_toward(wish,dt*12)
 	player.move_and_slide()
 	clamp_to_world_bounds(dt)
 	p = player.position
-	if p.y > -.7 or absf(p.z-river_center(p.x))>29:
+	var shallow := off < 15.5 if off > 0.0 else p.y > -0.7
+	if shallow or not World10KmConfig.is_in_water_body(p.x, p.z):
 		stop_special()
 		return
 	if direction.length()>.1:
@@ -942,8 +1443,11 @@ func swim(direction: Vector3,dt: float):
 		if not ring.visible or t < .025:
 			ring.position = Vector3(p.x,.021,p.z)
 			ring.show()
+		if off > 0.0:
+			ring.position.y = ocean.height_at(Vector2(ring.position.x,ring.position.z)) + 0.035
 		ring.scale = Vector3.ONE*(.28+t*1.35)
 		ring.material_override.albedo_color = Color(.76,.98,1,.58*(1-t))
 	orbit.pitch = minf(orbit.pitch,0)
 	orbit.update(player,camera,dt)
-	controls.update_status("Map boundary" if boundary_notice > 0.0 else "Swimming",orbit.yaw)
+	var b_label := "Deep Sea Boundary" if World10KmConfig.is_in_ocean(p.x, p.z) else "Map boundary"
+	controls.update_status(b_label if boundary_notice > 0.0 else ("Swimming (Sagar)" if World10KmConfig.is_in_ocean(p.x, p.z) else "Swimming"),orbit.yaw)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://features/vehicles/kestrel/kestrel_spec.gd" id="1_spec"]
+[ext_resource type="PackedScene" path="res://added/kestrel/Kestrel.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_spec")
+content_id = &"vehicle.kestrel04"
+scene = ExtResource("2_model")
+display_name = "Kestrel 04"
+hull_size = Vector3(2.1, 1.35, 4.4)
+hull_center = Vector3(0, 0.72, 0)

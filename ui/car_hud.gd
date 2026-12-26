@@ -52,6 +52,8 @@ var _show_implement_bar := false
 var _energy_label := "BATT"
 var _last_impl_key := ""
 
+var _root_margin: MarginContainer
+var _area_panel: PanelContainer
 var _bot_row: HBoxContainer
 var _top_right_row: HBoxContainer
 var _steer_box: Control
@@ -148,6 +150,12 @@ func _vsz(w: float, h: float, use_top: bool = false) -> Vector2:
 	var s := lerpf(1.0, hud_scale, 0.65) if use_top else hud_scale
 	return Vector2(roundi(w * s), roundi(h * s))
 
+func set_nav_hud_layout(compass_on: bool, minimap_top_left: bool, _minimap_bottom_y: float) -> void:
+	if _root_margin:
+		_root_margin.add_theme_constant_override("margin_top", 62 if compass_on else 14)
+	if _area_panel:
+		_area_panel.visible = not minimap_top_left
+
 func _apply_opacity() -> void:
 	var c := Color(1.0, 1.0, 1.0, hud_opacity)
 	if _bot_row:
@@ -230,20 +238,20 @@ func _make_tap_btn(txt: String, action: String, min_size: Vector2, bg: Color, bo
 	return b
 
 func _build_ui() -> void:
-	var root_margin := MarginContainer.new()
-	root_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root_margin.add_theme_constant_override("margin_left", 18)
-	root_margin.add_theme_constant_override("margin_right", 18)
-	root_margin.add_theme_constant_override("margin_top", 14)
-	root_margin.add_theme_constant_override("margin_bottom", 18)
-	add_child(root_margin)
+	_root_margin = MarginContainer.new()
+	_root_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root_margin.add_theme_constant_override("margin_left", 18)
+	_root_margin.add_theme_constant_override("margin_right", 18)
+	_root_margin.add_theme_constant_override("margin_top", 14)
+	_root_margin.add_theme_constant_override("margin_bottom", 18)
+	add_child(_root_margin)
 
 	var main_col := VBoxContainer.new()
 	main_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_margin.add_child(main_col)
+	_root_margin.add_child(main_col)
 
 	_build_top_bar(main_col)
 
@@ -267,14 +275,14 @@ func _build_top_bar(parent: VBoxContainer) -> void:
 	left_col.add_theme_constant_override("separation", 6)
 	top_row.add_child(left_col)
 
-	var area_panel := _make_panel(BG_DARK, Color(accent_color.r, accent_color.g, accent_color.b, 0.35), _sz(14, true), _sz(12, true), _sz(7, true))
-	area_panel.custom_minimum_size = _vsz(210, 56, true)
-	left_col.add_child(area_panel)
+	_area_panel = _make_panel(BG_DARK, Color(accent_color.r, accent_color.g, accent_color.b, 0.35), _sz(14, true), _sz(12, true), _sz(7, true))
+	_area_panel.custom_minimum_size = _vsz(210, 56, true)
+	left_col.add_child(_area_panel)
 
 	var av := VBoxContainer.new()
 	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	av.add_theme_constant_override("separation", 1)
-	area_panel.add_child(av)
+	_area_panel.add_child(av)
 
 	tag_lbl = _make_label(car_title, _sz(11, true), accent_color, true)
 	av.add_child(tag_lbl)

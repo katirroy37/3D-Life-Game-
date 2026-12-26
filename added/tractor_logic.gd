@@ -37,9 +37,6 @@ var _orig_model_transform := Transform3D.IDENTITY
 # Attached / nearby Rotavator reference
 var attached_rotavator: Node3D = null
 
-static var _shared_diesel: AudioStreamWAV = null
-static var _shared_tractor_horn: AudioStreamWAV = null
-
 func _ready() -> void:
 	car_display_name = "Indian Tractor"
 	model_forward_z = -1.0 # Tractor nose faces -Z in Godot

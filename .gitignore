@@ -24,6 +24,7 @@ environment/assets/grass/ingame/
 environment/assets/grass/preview_grass_*.png
 environment/assets/grass/preview_grass_*.png.import
 environment/assets/river/road_check/
+docs/screenshots/*.import
 
 # Blender source / autosave & temp / log files
 *.blend
@@ -36,5 +37,5 @@ environment/assets/river/road_check/
 *~
 .DS_Store
 Thumbs.db
-*.png
+
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://features/vehicles/cars/car_spec.gd" id="1_spec"]
+[ext_resource type="PackedScene" path="res://added/merged/blue_car_merged.scn" id="2_model"]
+
+[resource]
+script = ExtResource("1_spec")
+content_id = &"car.blue_ev"
+scene = ExtResource("2_model")
+display_name = "Blue Car (EV)"
+model_forward_z = -1.0
+accent_color = Color(0.22, 0.74, 0.97, 1)
+max_speed = 28.0
+max_speed_sport = 38.0
+wheelbase = 2.85
+hull_size = Vector3(2.1, 1.1, 4.6)
+hull_center = Vector3(0, 0.55, 0)

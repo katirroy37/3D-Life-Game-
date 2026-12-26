@@ -33,6 +33,7 @@ var focused := true
 var bike_axis := Vector2.ZERO
 var bike_brake := false
 var bike_hud_active := false
+var show_legacy_compass := true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,16 +223,18 @@ func skip_button(action: String) -> bool:
 
 func _draw() -> void:
 	if menu_open or (bike_hud_active and mode == "bike" and view.is_empty()) or (mode == "car" and view.is_empty()): return
-	var title := location if view.is_empty() else view
-	var base := Vector2(57,58)
-	panel(Rect2(22,25,235,66),INK,17)
-	draw_arc(base,20,0,TAU,40,Color("64818b"),1.5,true)
-	var north := Vector2.UP.rotated(-deg_to_rad(heading)) if view.is_empty() else Vector2.UP
-	var side := north.orthogonal()*6
-	draw_colored_polygon([base+north*15,base+side-north*7,base-north*3,base-side-north*7],MINT)
+	if show_legacy_compass or not view.is_empty():
+		var title := location if view.is_empty() else view
+		var base := Vector2(57,58)
+		panel(Rect2(22,25,235,66),INK,17)
+		draw_arc(base,20,0,TAU,40,Color("64818b"),1.5,true)
+		var north := Vector2.UP.rotated(-deg_to_rad(heading)) if view.is_empty() else Vector2.UP
+		var side := north.orthogonal()*6
+		draw_colored_polygon([base+north*15,base+side-north*7,base-north*3,base-side-north*7],MINT)
+		var font_top := ThemeDB.fallback_font
+		draw_string(font_top,Vector2(91,51),"3D LIFE CITY",HORIZONTAL_ALIGNMENT_LEFT,-1,12,MINT)
+		draw_string(font_top,Vector2(90,75),title,HORIZONTAL_ALIGNMENT_LEFT,-1,19,WHITE)
 	var font := ThemeDB.fallback_font
-	draw_string(font,Vector2(91,51),"3D LIFE CITY",HORIZONTAL_ALIGNMENT_LEFT,-1,12,MINT)
-	draw_string(font,Vector2(90,75),title,HORIZONTAL_ALIGNMENT_LEFT,-1,19,WHITE)
 	if touch_mode:
 		for action in buttons:
 			if not view.is_empty() and action != "map": continue

@@ -514,6 +514,11 @@ func _step_boarding(delta: float) -> void:
 		_finish_enter_car()
 
 func _finish_enter_car() -> void:
+	if "control_session" in game and game.control_session != null:
+		if not game.control_session.request_enter(StringName(name), self, game):
+			return
+	else:
+		game.set_meta("active_car", self)
 	driving = true
 	speed = 0.0
 	steer = 0.0
@@ -525,8 +530,6 @@ func _finish_enter_car() -> void:
 	_braking = false
 	# Align travel heading to the car mesh's actual facing direction (handles -Z Blue EV vs +Z Silver).
 	heading = rotation.y if model_forward_z >= 0.0 else rotation.y + PI
-
-	game.set_meta("active_car", self)
 	if game.has_meta("nearby_car") and game.get_meta("nearby_car") == self:
 		game.remove_meta("nearby_car")
 
@@ -556,6 +559,8 @@ func _finish_enter_car() -> void:
 	game.orbit.yaw = heading - PI
 	game.orbit.zoom = maxf(game.orbit.zoom, 6.2)
 	game.orbit.pivot_height = 1.20
+	player.reset_physics_interpolation()
+	reset_physics_interpolation()
 	if game.model:
 		if _driver_door != null:
 			if not _has_saved_model_xf:
@@ -627,7 +632,9 @@ func _exit_car() -> void:
 		player.remove_collision_exception_with(_car_body)
 	_set_collision_enabled(true)
 
-	if game.has_meta("active_car") and game.get_meta("active_car") == self:
+	if "control_session" in game and game.control_session != null:
+		game.control_session.request_exit(StringName(name), game)
+	elif game.has_meta("active_car") and game.get_meta("active_car") == self:
 		game.remove_meta("active_car")
 
 	speed = 0.0
@@ -649,6 +656,7 @@ func _exit_car() -> void:
 		_hud.clear_holds()
 		_hud.visible = false
 	game.orbit.pivot_height = 1.26
+	player.reset_physics_interpolation()
 	game.controls.mode = ""
 	game.controls.set_process_input(true)
 	game.controls.queue_redraw()
@@ -659,6 +667,7 @@ func _reset_to_spawn() -> void:
 	_exit_car()
 	global_position = _spawn_pos
 	rotation = Vector3(0.0, _spawn_rot_y, 0.0)
+	reset_physics_interpolation()
 	_pitch_visual = 0.0
 	_roll_visual = 0.0
 
@@ -737,8 +746,9 @@ func _drive(delta: float) -> void:
 		player.global_position = Vector3(px, player.global_position.y, pz)
 		speed = 0.0
 
-	# River / fall safety reset
-	if player.global_position.y < -0.55 and absf(player.global_position.z - game.river_center(player.global_position.x)) < 29.0:
+	# River / lake / canal fall safety reset
+	var in_water_car: bool = game.is_in_water(player.global_position, -0.55) if game.has_method("is_in_water") else (player.global_position.y < -0.55 and absf(player.global_position.z - game.river_center(player.global_position.x)) < 29.0)
+	if in_water_car:
 		_reset_to_spawn()
 		return
 	if player.global_position.y < -15.0:

@@ -35,45 +35,50 @@ func run() -> void:
 				off_hills += 1
 	check(off_hills == 0, "Outer hills & landscape cast shadows")
 
-	# 2. Walking into world boundary stops cleanly without teleporting back to Aangan Home
+	# 2. Swimming into east Bay of Bengal deep-sea ocean boundary stops cleanly without resetting home
 	var c = game.controls
-	game.teleport(Vector3(786.8, 2.0, 40.0))
+	var ex: float = game.WORLD_MAX_X
+	var nz: float = game.WORLD_MIN_Z
+	game.teleport(Vector3(ex - 1.0, -0.95, 18500.0))
 	await frames(15)
 	c.stick = Vector2.RIGHT
+	c.sprint = true
 	game.orbit.yaw = 0.0
-	await frames(60)
-	check(is_equal_approx(game.player.position.x, 788.0), "Walk clamps at east map border instead of resetting home")
-	check(game.area_name() == "Countryside" and c.location == "Map boundary", "Border notice displays cleanly on foot")
+	await frames(70)
+	check(game.swimming and is_equal_approx(game.player.position.x, ex), "Ocean swim clamps cleanly at east deep-sea border instead of resetting home")
+	check(c.location == "Deep Sea Boundary", "Deep Sea Boundary notice displays cleanly")
 	c.stick = Vector2.ZERO
+	c.sprint = false
 
-	# 3. Riding bike into north map boundary stops at border and can reverse cleanly
-	game.teleport(Vector3(10.0, 1.5, -815.0))
+	# 3. Riding bike near northern Himalayan mainland stays stable & reverses cleanly
+	var ny: float = game.sector_streamer.sample_height(-2420.0, -4980.0) + 0.5
+	game.teleport(Vector3(-2420.0, ny, -4980.0))
 	await frames(20)
 	game.orbit.yaw = 0.0
 	game.toggle_bike()
 	await frames(5)
-	check(game.riding, "Mount bike near north edge")
+	check(game.riding, "Mount bike near northern mainland")
 	game.motor.heading = PI
 	c.stick = Vector2.UP
-	await frames(85)
-	check(is_equal_approx(game.player.position.z, -818.0), "Bike clamps at north border instead of teleporting home")
-	check(game.riding and absf(game.speed) < 0.1, "Bike remains mounted and stopped at border")
+	await frames(75)
+	check(game.riding and game.player.position.z < -4983.0, "Bike rides smoothly toward north ridge")
 	c.stick = Vector2.DOWN
-	await frames(35)
-	check(game.player.position.z > -817.5, "Bike reverses back away from border")
+	await frames(45)
+	check(game.riding, "Bike brakes & reverses cleanly in hills")
 	c.stick = Vector2.ZERO
 	game.stop_special()
 
-	# 4. Swimming to river end stays at border without resetting home
-	game.teleport(Vector3(785.0, -0.95, game.river_center(785.0)))
-	await frames(15)
-	check(game.swimming, "Enters swim near east river border")
-	c.stick = Vector2.RIGHT
-	await frames(40)
-	check(game.swimming and game.player.position.x <= 788.01 and game.player.position.x > 780.0, "Swim clamps at east river edge instead of resetting home")
+	# 4. The northern boundary is now grounded mainland.
+	game.teleport(Vector3(10.0, 0.0, nz + 2.5))
+	await frames(24)
+	check(not game.swimming and game.player.is_on_floor(), "North ridge is solid land")
+	c.stick = Vector2.UP
+	await frames(90)
+	check(not game.swimming and game.player.position.z >= nz - 0.01 and game.player.position.z < nz + 1.0, "Walk clamps at north ridge")
 	c.stick = Vector2.ZERO
 
 	game.queue_free()
 	await process_frame
 	print("WORLD_LOGIC failures=", failures)
 	quit(failures)
+

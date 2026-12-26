@@ -8,6 +8,8 @@ var zoom := DEFAULT_DISTANCE
 var distance := DEFAULT_DISTANCE
 var query := PhysicsShapeQueryParameters3D.new()
 var pivot_height := 1.26
+const Sagar = preload("res://environment/ocean/sagar.gd")
+var ocean: Sagar
 
 func _init(body: CharacterBody3D) -> void:
 	var sphere := SphereShape3D.new()
@@ -40,8 +42,11 @@ func update(body: CharacterBody3D, camera: Camera3D, delta: float) -> void:
 	# Pull in immediately at a wall, ease back out after clearing it.
 	distance = minf(limit, lerpf(distance, limit, 1.0 - exp(-10.0 * delta)))
 	var cam_pos := pivot + orientation.z * distance
-	# Never dip below the river water surface (y = 0.0) inside the river corridor.
-	var river_z := -186.0 + 7.0 * sin(cam_pos.x * 0.014) + 3.0 * sin(cam_pos.x * 0.031)
-	if absf(cam_pos.z - river_z) < 31.0 and cam_pos.y < 0.35:
-		cam_pos.y = 0.35
+	if cam_pos.y < 1.15:
+		var coast := World10KmConfig.ocean_signed_distance(cam_pos.x,cam_pos.z)
+		if ocean and coast < 7.0:
+			var wave := ocean.height_at(Vector2(cam_pos.x,cam_pos.z),-coast)
+			cam_pos.y = maxf(cam_pos.y,wave+0.38)
+		elif World10KmConfig.water_signed_distance(cam_pos.x,cam_pos.z,coast) < 3.0:
+			cam_pos.y = maxf(cam_pos.y,0.35)
 	camera.global_transform = Transform3D(orientation, cam_pos)

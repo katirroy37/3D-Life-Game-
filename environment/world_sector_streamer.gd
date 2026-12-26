@@ -53,6 +53,7 @@ var _last_aerial := false
 var _poll_timer := 0.0
 var _toggle_queue: Array = [] # Array of [Node3D, bool, bool_is_flora]
 var _queue_head := 0
+var world_10km: World10KmStreamer = null
 
 
 func setup(game_node: Node3D) -> void:
@@ -60,6 +61,11 @@ func setup(game_node: Node3D) -> void:
 	_rebuild_helpers()
 	_index_world()
 	sync_now()
+	if world_10km == null:
+		world_10km = World10KmStreamer.new()
+		world_10km.name = "World10KmStreamer"
+		add_child(world_10km)
+	world_10km.setup(_game, force_gdscript_fallback)
 
 
 func set_force_gdscript_fallback(force: bool) -> void:
@@ -67,7 +73,26 @@ func set_force_gdscript_fallback(force: bool) -> void:
 		return
 	force_gdscript_fallback = force
 	_rebuild_helpers()
+	if world_10km != null:
+		world_10km.set_force_gdscript_fallback(force)
 	sync_now()
+
+
+func set_low_mobile_mode(low: bool) -> void:
+	if world_10km != null:
+		world_10km.set_low_mobile_mode(low)
+
+
+func prepare_location_sync(target_pos: Vector3) -> void:
+	if world_10km != null:
+		world_10km.prepare_location_sync(target_pos)
+	sync_now()
+
+
+func sample_height(x: float, z: float) -> float:
+	if world_10km != null:
+		return world_10km.sample_height(x, z)
+	return 0.7
 
 
 func _rebuild_helpers() -> void:
@@ -346,7 +371,7 @@ func _gdscript_compute_delta(pos: Vector3, loaded: Array[Vector2i], c_size: floa
 
 
 func get_stats() -> Dictionary:
-	return {
+	var out := {
 		"using_native_cpp": _using_native,
 		"flora_active_sectors": _flora_loaded.size(),
 		"flora_total_sectors": _flora_sectors.size(),
@@ -358,3 +383,6 @@ func get_stats() -> Dictionary:
 		"tree_total_nodes": _tree_total_nodes,
 		"queued_toggles": maxi(0, _toggle_queue.size() - _queue_head),
 	}
+	if world_10km != null:
+		out["world_10km"] = world_10km.get_stats()
+	return out

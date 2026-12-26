@@ -74,8 +74,6 @@ var _ray := PhysicsRayQueryParameters3D.new()
 # Audio
 var _till_sfx: AudioStreamPlayer = null
 var _clank_sfx: AudioStreamPlayer = null
-static var _shared_till_wav: AudioStreamWAV = null
-static var _shared_clank_wav: AudioStreamWAV = null
 
 func _ready() -> void:
 	add_to_group("rotavators")
@@ -400,10 +398,10 @@ func _try_stamp_furrow(blade_world: Vector3) -> bool:
 	else:
 		x_v = x_v.normalized()
 	var z_v := x_v.cross(up_v).normalized()
-	var basis := Basis(x_v, up_v, z_v)
+	var ground_basis := Basis(x_v, up_v, z_v)
 
 	# Stamp 3D furrowed earth strip cleanly +2.2 cm above ground (zero z-fighting!)
-	var xf := Transform3D(basis, pos_c + up_v * 0.022)
+	var xf := Transform3D(ground_basis, pos_c + up_v * 0.022)
 	_furrow_mm.set_instance_transform(_furrow_cursor, xf)
 	_furrow_cursor = (_furrow_cursor + 1) % MAX_FURROW_STRIPS
 	_furrow_used = mini(_furrow_used + 1, MAX_FURROW_STRIPS)
@@ -442,74 +440,86 @@ func _cut_vegetation_under_blades(blade_world: Vector3) -> Array:
 	var ux := Vector2(rx.x, rx.z) / maxf(rx_len, 1e-4)
 	var uz := Vector2(-ux.y, ux.x) # perpendicular forward/back axis in XZ
 
-	var layers := [
+	# Collect village flora layers + any streamed 10 km farmland crop batches
+	var candidate_mmis: Array = []
+	for spec in [
 		["FarmlandLayer", true],
 		["NaturalGrassLayer", false],
 		["GrassLayer", false],
-	]
-	for spec in layers:
+	]:
 		var layer := game.get_node_or_null(String(spec[0])) as Node3D
 		if layer == null or not layer.visible:
 			continue
-		var is_crop: bool = bool(spec[1])
 		for ch in layer.get_children():
-			if not (ch is MultiMeshInstance3D) or not ch.visible:
-				continue
-			var mmi := ch as MultiMeshInstance3D
-			var mm := mmi.multimesh
-			if mm == null or mm.instance_count <= 0:
-				continue
+			if ch is MultiMeshInstance3D and ch.visible:
+				candidate_mmis.append([ch, bool(spec[1])])
+	for smmi in get_tree().get_nodes_in_group("streamed_farmland_crops"):
+		if smmi is MultiMeshInstance3D and is_instance_valid(smmi) and smmi.visible:
+			candidate_mmis.append([smmi, true])
 
-			# Quick world-AABB reject (skips 98%+ of chunks in O(1)!)
-			var id := mmi.get_instance_id()
-			var entry: Dictionary
-			if _mm_cache.has(id):
-				entry = _mm_cache[id]
-				var wa: AABB = entry["aabb"]
-				if bx + 1.2 < wa.position.x or bx - 1.2 > wa.end.x or bz + 1.2 < wa.position.z or bz - 1.2 > wa.end.z:
-					continue
-			else:
-				var aabb: AABB = mm.custom_aabb
-				if aabb.size.length_squared() < 1e-4:
-					aabb = mmi.get_aabb()
-				var wa := mmi.global_transform * aabb
-				if bx + 1.2 < wa.position.x or bx - 1.2 > wa.end.x or bz + 1.2 < wa.position.z or bz - 1.2 > wa.end.z:
-					continue
-				# Lazily cache XZ positions once for this MultiMesh chunk!
-				var cnt := mm.instance_count
-				var xzs := PackedVector2Array()
-				xzs.resize(cnt)
-				var cuts := PackedByteArray()
-				cuts.resize(cnt)
-				var gxf := mmi.global_transform
-				for i in range(cnt):
-					var wp: Vector3 = gxf * mm.get_instance_transform(i).origin
-					xzs[i] = Vector2(wp.x, wp.z)
-					cuts[i] = 0
-				entry = {"mmi": mmi, "is_crop": is_crop, "xz": xzs, "cut": cuts, "aabb": wa}
-				_mm_cache[id] = entry
+	# Prune evicted tile entries from cache occasionally
+	if _mm_cache.size() > 64:
+		for cid in _mm_cache.keys():
+			if not is_instance_valid(_mm_cache[cid]["mmi"]):
+				_mm_cache.erase(cid)
 
-			var xzs: PackedVector2Array = entry["xz"]
-			var cuts: PackedByteArray = entry["cut"]
-			var cnt := xzs.size()
-			for i in range(cnt):
-				if cuts[i] != 0:
-					continue
-				var dx := xzs[i].x - bx
-				var dz := xzs[i].y - bz
-				if absf(dx) > 1.15 or absf(dz) > 1.15:
-					continue
-				var lx := absf(dx * ux.x + dz * ux.y)
-				var lz := absf(dx * uz.x + dz * uz.y)
-				if lx <= BLADE_HALF_WIDTH and lz <= BLADE_HALF_DEPTH:
-					cuts[i] = 1
-					# Flatten / remove cut stalk cleanly so dark ploughed furrow shows!
-					var cur_t := mm.get_instance_transform(i)
-					mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), cur_t.origin + Vector3(0.0, -2.5, 0.0)))
-					if is_crop:
-						cut_crops += 1
-					else:
-						cut_grass += 1
+	for pair in candidate_mmis:
+		var mmi: MultiMeshInstance3D = pair[0]
+		var is_crop: bool = bool(pair[1])
+		var mm := mmi.multimesh
+		if mm == null or mm.instance_count <= 0:
+			continue
+
+		# Quick world-AABB reject (skips 98%+ of chunks in O(1)!)
+		var id := mmi.get_instance_id()
+		var entry: Dictionary
+		if _mm_cache.has(id):
+			entry = _mm_cache[id]
+			var wa: AABB = entry["aabb"]
+			if bx + 1.2 < wa.position.x or bx - 1.2 > wa.end.x or bz + 1.2 < wa.position.z or bz - 1.2 > wa.end.z:
+				continue
+		else:
+			var aabb: AABB = mm.custom_aabb
+			if aabb.size.length_squared() < 1e-4:
+				aabb = mmi.get_aabb()
+			var wa := mmi.global_transform * aabb
+			if bx + 1.2 < wa.position.x or bx - 1.2 > wa.end.x or bz + 1.2 < wa.position.z or bz - 1.2 > wa.end.z:
+				continue
+			# Lazily cache XZ positions once for this MultiMesh chunk!
+			var cache_cnt := mm.instance_count
+			var cache_xzs := PackedVector2Array()
+			cache_xzs.resize(cache_cnt)
+			var cache_cuts := PackedByteArray()
+			cache_cuts.resize(cache_cnt)
+			var gxf := mmi.global_transform
+			for i in range(cache_cnt):
+				var wp: Vector3 = gxf * mm.get_instance_transform(i).origin
+				cache_xzs[i] = Vector2(wp.x, wp.z)
+				cache_cuts[i] = 0
+			entry = {"mmi": mmi, "is_crop": is_crop, "xz": cache_xzs, "cut": cache_cuts, "aabb": wa}
+			_mm_cache[id] = entry
+
+		var xzs: PackedVector2Array = entry["xz"]
+		var cuts: PackedByteArray = entry["cut"]
+		var cnt := xzs.size()
+		for i in range(cnt):
+			if cuts[i] != 0:
+				continue
+			var dx := xzs[i].x - bx
+			var dz := xzs[i].y - bz
+			if absf(dx) > 1.15 or absf(dz) > 1.15:
+				continue
+			var lx := absf(dx * ux.x + dz * ux.y)
+			var lz := absf(dx * uz.x + dz * uz.y)
+			if lx <= BLADE_HALF_WIDTH and lz <= BLADE_HALF_DEPTH:
+				cuts[i] = 1
+				# Flatten / remove cut stalk cleanly so dark ploughed furrow shows!
+				var cur_t := mm.get_instance_transform(i)
+				mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), cur_t.origin + Vector3(0.0, -2.5, 0.0)))
+				if is_crop:
+					cut_crops += 1
+				else:
+					cut_grass += 1
 
 	return [cut_crops, cut_grass]
 

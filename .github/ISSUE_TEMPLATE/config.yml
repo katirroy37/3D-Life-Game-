@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project Roadmap
+    url: https://github.com/katirroy37/3D-Life-Game-/blob/main/ROADMAP.md
+    about: Check planned features and upcoming milestones before opening a request.
+  - name: Contributing Guide
+    url: https://github.com/katirroy37/3D-Life-Game-/blob/main/CONTRIBUTING.md
+    about: Learn how to set up Godot 4.8, run tests, and submit pull requests.

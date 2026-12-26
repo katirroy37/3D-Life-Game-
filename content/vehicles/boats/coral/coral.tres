@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://features/vehicles/boats/boat_spec.gd" id="1_spec"]
+[ext_resource type="PackedScene" path="res://added/boat/Coral_Mobile.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_spec")
+content_id = &"boat.coral"
+scene = ExtResource("2_model")
+yaw_degrees = -90.0
+hull_size = Vector3(2.4, 1.5, 8.6)
+hull_center = Vector3(0, 0.45, 0)
